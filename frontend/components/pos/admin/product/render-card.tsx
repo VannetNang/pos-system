@@ -1,8 +1,15 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { AlertTriangle, CircleDollarSign, Package } from "lucide-react";
+import type { ReactNode } from "react";
 
-const RenderCard = ({ title, value, category }: any) => {
+type RenderCardProps = {
+  title: string;
+  value: ReactNode;
+  category: "product" | "stock" | "inventory";
+};
+
+const RenderCard = ({ title, value, category }: RenderCardProps) => {
   return (
     <Card className="shadow-sm border-border bg-card">
       <CardContent className="p-6">

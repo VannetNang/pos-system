@@ -4,7 +4,10 @@ import { editProductSchema } from "@/schemas/productSchema";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export const editProductForm = async (_: any, formData: FormData) => {
+export const editProductForm = async (
+  _: unknown,
+  formData: FormData,
+) => {
   const rawData = {
     id: formData.get("id"),
     name: formData.get("name"),
@@ -14,7 +17,7 @@ export const editProductForm = async (_: any, formData: FormData) => {
     image_url: formData.get("image_url"),
   };
 
-  let validated = editProductSchema.safeParse(rawData);
+  const validated = editProductSchema.safeParse(rawData);
 
   if (!validated.success) {
     return {
@@ -24,7 +27,7 @@ export const editProductForm = async (_: any, formData: FormData) => {
     };
   }
 
-  let newFormData = new FormData();
+  const newFormData = new FormData();
 
   newFormData.append("id", validated.data.id);
   newFormData.append("name", validated.data.name);

@@ -4,7 +4,7 @@ import { loginSchema } from "@/schemas/authSchema";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-export async function submitLoginForm(_: any, formData: FormData) {
+export async function submitLoginForm(_: unknown, formData: FormData) {
   let isSuccess = false;
 
   const rawData = {

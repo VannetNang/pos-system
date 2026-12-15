@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  ColumnDef,
   ColumnFiltersState,
   SortingState,
   flexRender,
@@ -30,7 +31,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export function DataTable({ columns, data }: { columns: any[]; data: any[] }) {
+export function DataTable<TData>({
+  columns,
+  data,
+}: {
+  columns: ColumnDef<TData>[];
+  data: TData[];
+}) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     [],
   );
@@ -38,7 +45,9 @@ export function DataTable({ columns, data }: { columns: any[]; data: any[] }) {
   const [columnVisibility, setColumnVisibility] =
     React.useState<VisibilityState>({});
 
-  const table = useReactTable({
+  // TanStack Table exposes non-memoizable functions that React Compiler cannot optimize.
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const table = useReactTable<TData>({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),

@@ -13,8 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogOut, Moon, Sun, ChevronsUpDown } from "lucide-react";
-import { useTheme } from "next-themes";
+import { LogOut, ChevronsUpDown } from "lucide-react";
 import { User } from "@/types/authType";
 import { ThemeToggle } from "./dark-mode-toggle";
 
@@ -23,8 +22,6 @@ interface UserFooterProps {
 }
 
 const UserFooter = ({ user }: UserFooterProps) => {
-  const { setTheme, theme } = useTheme();
-
   return (
     <SidebarMenu>
       <SidebarMenuItem>

@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export const deleteProductForm = async (id: number, _: any) => {
+export const deleteProductForm = async (_: unknown, formData: FormData) => {
+  const id = Number(formData.get("id"));
+
   try {
     const cookie = await cookies();
 

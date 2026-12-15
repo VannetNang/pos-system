@@ -4,7 +4,10 @@ import { addProductSchema } from "@/schemas/productSchema";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 
-export const addProductForm = async (_: any, formData: FormData) => {
+export const addProductForm = async (
+  _: unknown,
+  formData: FormData,
+) => {
   const rawData = {
     name: formData.get("name"),
     description: formData.get("description"),

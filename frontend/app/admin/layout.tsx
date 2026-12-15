@@ -2,6 +2,8 @@ import AdminSidebar from "@/components/pos/admin/admin-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import React from "react";
 
+export const dynamic = "force-dynamic";
+
 const layout = ({
   children,
 }: Readonly<{
