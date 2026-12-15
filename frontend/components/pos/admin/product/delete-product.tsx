@@ -27,15 +27,24 @@ export function DeleteProduct({
   product: Product;
   onSuccess?: () => void;
 }) {
-  const [state, formAction, isPending] = useActionState(async (_: any) => {
-    return await deleteProductForm(product.id, _);
-  }, null);
   const [open, setOpen] = React.useState(false);
+
+  const [state, formAction, isPending] = useActionState(
+    async (previousState: unknown, formData: FormData) => {
+      const nextState = await deleteProductForm(previousState, formData);
+
+      if (nextState?.success) {
+        setOpen(false);
+        onSuccess?.();
+      }
+
+      return nextState;
+    },
+    null,
+  );
 
   useEffect(() => {
     if (state?.success) {
-      setOpen(false);
-      if (onSuccess) onSuccess();
       toast.success("Product Deleted Successfully", {
         position: "top-right",
         duration: 3000,
@@ -63,7 +72,7 @@ export function DeleteProduct({
 
   useEffect(() => {
     if (state?.errors) {
-      toast.error(state.message, {
+      toast.error(state.message ?? "Unable to delete the product.", {
         position: "top-right",
         duration: 4000,
         className: cn(
@@ -87,7 +96,7 @@ export function DeleteProduct({
         },
       });
     }
-  }, [state?.errors]);
+  }, [state?.errors, state?.message]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -122,9 +131,9 @@ export function DeleteProduct({
             </DialogTitle>
 
             <DialogDescription className="text-center text-slate-500 mt-2 px-4 leading-relaxed">
-              You're about to delete{" "}
+              You&apos;re about to delete{" "}
               <span className="font-semibold text-slate-900 underline decoration-red-300 underline-offset-4 leading-loose capitalize">
-                "{product.name}"
+                &quot;{product.name}&quot;
               </span>
               . All associated data will be lost forever.
             </DialogDescription>
@@ -142,6 +151,7 @@ export function DeleteProduct({
             </DialogClose>
 
             <form action={formAction} className="flex-1">
+              <input type="hidden" name="id" value={product.id} />
               <Button
                 type="submit"
                 variant="destructive"

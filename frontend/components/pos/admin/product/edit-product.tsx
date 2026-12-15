@@ -35,7 +35,6 @@ export function EditProduct({
     product.image_url || null,
   );
 
-  const [state, formAction, isPending] = useActionState(editProductForm, null);
   const [open, setOpen] = React.useState(false);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -56,10 +55,22 @@ export function EditProduct({
     if (fileInput) fileInput.value = "";
   };
 
+  const [state, formAction, isPending] = useActionState(
+    async (previousState: unknown, formData: FormData) => {
+      const nextState = await editProductForm(previousState, formData);
+
+      if (nextState?.success) {
+        setOpen(false);
+        onSuccess?.();
+      }
+
+      return nextState;
+    },
+    null,
+  );
+
   useEffect(() => {
     if (state?.success) {
-      setOpen(false);
-      if (onSuccess) onSuccess();
       toast.success("Product Updated Successfully", {
         position: "top-right",
         duration: 3000,
@@ -87,7 +98,7 @@ export function EditProduct({
 
   useEffect(() => {
     if (state?.errors) {
-      toast.error(state.message, {
+      toast.error(state.message ?? "Unable to update the product.", {
         position: "top-right",
         duration: 4000,
         className: cn(
@@ -111,7 +122,7 @@ export function EditProduct({
         },
       });
     }
-  }, [state?.errors]);
+  }, [state?.errors, state?.message]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -132,7 +143,7 @@ export function EditProduct({
               <DialogTitle className="text-xl">Edit Product</DialogTitle>
             </div>
             <DialogDescription>
-              Updating product's name: {product.name}
+              Updating product&apos;s name: {product.name}
             </DialogDescription>
           </DialogHeader>
 

@@ -32,7 +32,6 @@ import { toast } from "sonner";
 
 export function AddProduct() {
   const [preview, setPreview] = React.useState<string | null>(null);
-  const [state, formAction, isPending] = useActionState(addProductForm, null);
   const [open, setOpen] = React.useState(false);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,10 +49,25 @@ export function AddProduct() {
     if (fileInput) fileInput.value = "";
   };
 
+  const [state, formAction, isPending] = useActionState(
+    async (previousState: unknown, formData: FormData) => {
+      const nextState = await addProductForm(previousState, formData);
+
+      if (nextState?.success) {
+        setOpen(false);
+        setPreview(null);
+      } else if (nextState?.errors) {
+        removeImage();
+      }
+
+      return nextState;
+    },
+    null,
+  );
+
   // use this to get toast message and refresh UI after add new product
   useEffect(() => {
     if (state?.success) {
-      setOpen(false);
       toast.success("Product Created Successfully", {
         position: "top-right",
         duration: 3000,
@@ -76,13 +90,8 @@ export function AddProduct() {
           fontWeight: "600",
         },
       });
-      setPreview(null);
     }
   }, [state?.success]);
-
-  useEffect(() => {
-    removeImage();
-  }, [state?.errors]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>

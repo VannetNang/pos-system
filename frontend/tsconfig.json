@@ -29,6 +29,6 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts"
-, "components/pos/loginForm.tsxl"  ],
+, "components/pos/loginForm.tsxl", "components/pos/staff/generate-qr.tsx"  ],
   "exclude": ["node_modules"]
 }

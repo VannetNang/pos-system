@@ -1,23 +1,53 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
-import { MoreHorizontal, Trash2 } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpDown } from "lucide-react";
 import { EditProduct } from "./edit-product";
 import { Product } from "@/types/productType";
 import { useState } from "react";
 import { DeleteProduct } from "./delete-product";
+
+function ProductActions({ product }: { product: Product }) {
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  return (
+    <div className="text-right">
+      <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-muted">
+            <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-40">
+          <DropdownMenuLabel className="text-xs text-muted-foreground">
+            Actions
+          </DropdownMenuLabel>
+
+          <EditProduct
+            product={product}
+            onSuccess={() => setDropdownOpen(false)}
+          />
+
+          <DropdownMenuSeparator />
+          <DeleteProduct
+            product={product}
+            onSuccess={() => setDropdownOpen(false)}
+          />
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
 
 export const columns: ColumnDef<Product>[] = [
   {
@@ -116,46 +146,6 @@ export const columns: ColumnDef<Product>[] = [
   },
   {
     id: "actions",
-    cell: ({ row }) => {
-      const product = row.original;
-
-      const [dropdownOpen, setDropdownOpen] = useState(false);
-
-      return (
-        <div className="text-right">
-          <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen}>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-muted">
-                <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuLabel className="text-xs text-muted-foreground">
-                Actions
-              </DropdownMenuLabel>
-
-              <EditProduct
-                product={product}
-                onSuccess={() => setDropdownOpen(false)}
-              />
-
-              <DropdownMenuSeparator />
-              {/* <DropdownMenuItem
-                asChild
-                className="cursor-pointer text-red-600 focus:text-red-600"
-              >
-                <Link href={`/admin/product`}>
-                  <Trash2 className="mr-2 h-4 w-4" /> Delete
-                </Link>
-              </DropdownMenuItem> */}
-              <DeleteProduct
-                product={product}
-                onSuccess={() => setDropdownOpen(false)}
-              />
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      );
-    },
+    cell: ({ row }) => <ProductActions product={row.original} />,
   },
 ];
