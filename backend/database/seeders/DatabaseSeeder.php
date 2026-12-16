@@ -13,13 +13,17 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Override these in .env (ADMIN_EMAIL / ADMIN_PASSWORD) before seeding a real server.
         User::updateOrCreate(
-            ['email' => 'Boing@gmail.com'],
+            ['email' => env('ADMIN_EMAIL', 'Boing@gmail.com')],
             [
-                'name' => 'Super Boing',
+                'name' => env('ADMIN_NAME', 'Super Boing'),
                 'role' => 'admin',
-                'password' => Hash::make('password'),
+                'is_active' => true,
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'password')),
             ]
         );
+
+        $this->call(CategorySeeder::class);
     }
 }
