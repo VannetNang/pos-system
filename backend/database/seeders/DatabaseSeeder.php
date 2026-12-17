@@ -24,6 +24,19 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // Demo cashier for the login screen's "Staff" shortcut. Never created in production.
+        if (! app()->environment('production')) {
+            User::updateOrCreate(
+                ['email' => 'cashier@example.com'],
+                [
+                    'name' => 'Demo Cashier',
+                    'role' => 'staff',
+                    'is_active' => true,
+                    'password' => Hash::make('password'),
+                ]
+            );
+        }
+
         $this->call(CategorySeeder::class);
     }
 }
