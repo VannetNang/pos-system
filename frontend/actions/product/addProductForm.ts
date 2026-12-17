@@ -1,68 +1,55 @@
 "use server";
 
-import { addProductSchema } from "@/schemas/productSchema";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/dal";
+import { apiFetch } from "@/lib/api/server";
+import { toActionResult, type ActionResult } from "@/lib/api/action-result";
+import { addProductSchema } from "@/schemas/product";
 
-export const addProductForm = async (
+export async function addProductForm(
   _: unknown,
   formData: FormData,
-) => {
-  const rawData = {
+): Promise<ActionResult> {
+  await requireAdmin();
+
+  const raw = {
     name: formData.get("name"),
     description: formData.get("description"),
     price: formData.get("price"),
     stock_quantity: formData.get("stock_quantity"),
     image_url: formData.get("image_url"),
   };
-
-  const validated = addProductSchema.safeParse(rawData);
+  const validated = addProductSchema.safeParse(raw);
 
   if (!validated.success) {
     return {
       success: false,
-      errors: validated.error.flatten().fieldErrors,
+      errors: z.flattenError(validated.error).fieldErrors,
       message: "Invalid input. Please check the highlighted fields.",
-      inputs: rawData,
+      inputs: {
+        name: raw.name,
+        description: raw.description,
+        price: raw.price,
+        stock_quantity: raw.stock_quantity,
+      },
     };
   }
+
+  const body = new FormData();
+  body.append("name", validated.data.name);
+  body.append("description", validated.data.description);
+  body.append("price", String(validated.data.price));
+  body.append("stock_quantity", String(validated.data.stock_quantity));
+  body.append("image_url", validated.data.image_url);
 
   try {
-    const cookie = await cookies();
-
-    const token = cookie.get("token")?.value;
-
-    if (!token) return null;
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/products`,
-      {
-        method: "POST",
-        body: formData,
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return { success: false, errors: data.errors };
-    }
-
-    // use this to re-cache the data; making re-stale our old data
-    revalidatePath("/admin/product");
-
-    return { success: true };
+    await apiFetch("products", { method: "POST", body });
   } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Internal Server Error";
-
-    return {
-      success: false,
-      message: errorMessage,
-    };
+    return toActionResult(error);
   }
-};
+
+  revalidatePath("/admin/products");
+
+  return { success: true };
+}

@@ -1,0 +1,155 @@
+"use client";
+
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import { previewTotals, type Totals } from "@/lib/money";
+import type { CheckoutItem, StockShortage } from "@/types/order";
+import type { Product } from "@/types/product";
+
+export interface CartLine {
+  product_id: number;
+  name: string;
+  price: number;
+  image_url: string | null;
+  /** Stock known when the line was added / last synced; caps the quantity. */
+  stock_quantity: number;
+  quantity: number;
+}
+
+export type AddResult = "added" | "max" | "out_of_stock";
+
+interface CartState {
+  lines: CartLine[];
+  /** product_id -> shortage reported by the last failed checkout (422). */
+  shortages: Record<number, StockShortage>;
+
+  add: (product: Product) => AddResult;
+  increment: (productId: number) => void;
+  decrement: (productId: number) => void;
+  remove: (productId: number) => void;
+  clear: () => void;
+  /** Applies a 422 INSUFFICIENT_STOCK answer: caps quantities, drops sold-out lines, remembers the shortages. */
+  applyShortages: (shortages: StockShortage[]) => void;
+  dismissShortages: () => void;
+}
+
+export const useCartStore = create<CartState>()(
+  persist(
+    (set, get) => ({
+      lines: [],
+      shortages: {},
+
+      add: (product) => {
+        if (product.stock_quantity <= 0) return "out_of_stock";
+
+        const existing = get().lines.find((line) => line.product_id === product.id);
+
+        if (existing && existing.quantity >= product.stock_quantity) return "max";
+
+        set((state) => ({
+          shortages: {},
+          lines: existing
+            ? state.lines.map((line) =>
+                line.product_id === product.id
+                  ? {
+                      ...line,
+                      price: product.price,
+                      stock_quantity: product.stock_quantity,
+                      quantity: line.quantity + 1,
+                    }
+                  : line,
+              )
+            : [
+                ...state.lines,
+                {
+                  product_id: product.id,
+                  name: product.name,
+                  price: product.price,
+                  image_url: product.image_url,
+                  stock_quantity: product.stock_quantity,
+                  quantity: 1,
+                },
+              ],
+        }));
+
+        return "added";
+      },
+
+      increment: (productId) =>
+        set((state) => ({
+          shortages: {},
+          lines: state.lines.map((line) =>
+            line.product_id === productId && line.quantity < line.stock_quantity
+              ? { ...line, quantity: line.quantity + 1 }
+              : line,
+          ),
+        })),
+
+      decrement: (productId) =>
+        set((state) => ({
+          shortages: {},
+          lines: state.lines
+            .map((line) =>
+              line.product_id === productId
+                ? { ...line, quantity: line.quantity - 1 }
+                : line,
+            )
+            .filter((line) => line.quantity > 0),
+        })),
+
+      remove: (productId) =>
+        set((state) => ({
+          shortages: {},
+          lines: state.lines.filter((line) => line.product_id !== productId),
+        })),
+
+      clear: () => set({ lines: [], shortages: {} }),
+
+      applyShortages: (shortages) =>
+        set((state) => {
+          const byId = Object.fromEntries(
+            shortages.map((shortage) => [shortage.product_id, shortage]),
+          ) as Record<number, StockShortage>;
+
+          return {
+            shortages: byId,
+            lines: state.lines
+              .map((line) => {
+                const shortage = byId[line.product_id];
+
+                return shortage
+                  ? {
+                      ...line,
+                      stock_quantity: shortage.available,
+                      quantity: Math.min(line.quantity, shortage.available),
+                    }
+                  : line;
+              })
+              .filter((line) => line.quantity > 0),
+          };
+        }),
+
+      dismissShortages: () => set({ shortages: {} }),
+    }),
+    {
+      name: "pos-cart",
+      // Per tab and gone when the tab closes. Never holds tokens.
+      storage: createJSONStorage(() => sessionStorage),
+      partialize: (state) => ({ lines: state.lines }),
+      // Rehydrated on the client after mount (see CartHydrator) to avoid SSR mismatches.
+      skipHydration: true,
+    },
+  ),
+);
+
+export function selectItemCount(state: CartState): number {
+  return state.lines.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+export function selectCheckoutItems(lines: CartLine[]): CheckoutItem[] {
+  return lines.map((line) => ({ product_id: line.product_id, quantity: line.quantity }));
+}
+
+export function selectTotals(lines: CartLine[]): Totals {
+  return previewTotals(lines);
+}

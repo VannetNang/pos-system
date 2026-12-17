@@ -13,7 +13,7 @@ import {
 import Image from "next/image";
 import { ArrowUpDown } from "lucide-react";
 import { EditProduct } from "./edit-product";
-import { Product } from "@/types/productType";
+import { Product } from "@/types/product";
 import { useState } from "react";
 import { DeleteProduct } from "./delete-product";
 
@@ -70,7 +70,7 @@ export const columns: ColumnDef<Product>[] = [
         <div className="flex items-center gap-4">
           <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted border border-border/50 shadow-sm">
             {image_url ? (
-              <Image
+              <Image unoptimized
                 src={image_url}
                 alt={name}
                 fill
@@ -103,7 +103,7 @@ export const columns: ColumnDef<Product>[] = [
     header: "Stock Level",
     cell: ({ row }) => {
       const stock = row.getValue("stock_quantity") as number;
-      const max = row.original.maxStock || 100;
+      const max = 100;
       const percentage = Math.min(Math.round((stock / max) * 100), 100);
 
       const statusColor =

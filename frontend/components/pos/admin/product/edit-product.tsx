@@ -19,7 +19,7 @@ import { UploadCloud, X, Box, DollarSign, Edit3 } from "lucide-react";
 import { useActionState, useEffect } from "react";
 import { editProductForm } from "@/actions/product/editProductForm";
 import { toast } from "sonner";
-import { Product } from "@/types/productType";
+import { Product } from "@/types/product";
 import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldLabel } from "@/components/ui/field";
@@ -155,7 +155,7 @@ export function EditProduct({
               </Label>
               {preview ? (
                 <div className="relative h-32 w-full rounded-xl overflow-hidden border border-border">
-                  <Image
+                  <Image unoptimized
                     src={preview}
                     alt="Preview"
                     fill
@@ -234,7 +234,7 @@ export function EditProduct({
               <Textarea
                 id={`description-${product.id}`}
                 name="description"
-                defaultValue={product.description}
+                defaultValue={product.description ?? ""}
                 aria-invalid={!!state?.errors?.description}
                 placeholder="Brief details about origin, flavor, or popularity..."
                 className="min-h-24 resize-none"

@@ -15,7 +15,7 @@ import {
 import { Trash2 } from "lucide-react";
 import { useActionState, useEffect } from "react";
 import { toast } from "sonner";
-import { Product } from "@/types/productType";
+import { Product } from "@/types/product";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { deleteProductForm } from "@/actions/product/deleteProductForm";
@@ -116,8 +116,8 @@ export function DeleteProduct({
             <div className="relative mb-4 group">
               <div className="absolute inset-0 bg-red-100 rounded-2xl rotate-6 transition-transform group-hover:rotate-12" />
               <div className="relative bg-white p-2 rounded-2xl border shadow-sm flex-center overflow-hidden">
-                <Image
-                  src={product.image_url}
+                <Image unoptimized
+                  src={product.image_url ?? "/favicon.ico"}
                   alt={product.name}
                   width={100}
                   height={100}
