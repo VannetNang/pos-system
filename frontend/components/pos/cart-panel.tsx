@@ -21,6 +21,7 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
   const dismissShortages = useCartStore((state) => state.dismissShortages);
+  const lastTouched = useCartStore((state) => state.lastTouched);
 
   const [confirmingClear, setConfirmingClear] = useState(false);
 
@@ -120,7 +121,11 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
               return (
                 <li
                   key={line.product_id}
-                  className={cn("space-y-2 px-4 py-3", shortage && "bg-amber-50")}
+                  className={cn(
+                    "space-y-2 px-4 py-3 transition-colors",
+                    lastTouched === line.product_id && "bg-slate-100 shadow-[inset_4px_0_0_0_#0f172a]",
+                    shortage && "bg-amber-50",
+                  )}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="font-semibold leading-tight text-slate-900">{line.name}</p>
@@ -216,6 +221,12 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
         </div>
         <p className="text-center text-xs text-slate-600">
           Final price is confirmed by the server at checkout.
+          <span className="hidden lg:inline">
+            {" "}
+            Keys: <kbd className="rounded border border-slate-400 px-1">+</kbd>{" "}
+            <kbd className="rounded border border-slate-400 px-1">-</kbd> change the highlighted item,{" "}
+            <kbd className="rounded border border-slate-400 px-1">/</kbd> search.
+          </span>
         </p>
       </div>
     </aside>

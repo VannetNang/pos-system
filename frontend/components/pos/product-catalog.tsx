@@ -76,14 +76,23 @@ export function ProductCatalog() {
             aria-hidden
           />
           <Input
+            id="pos-search"
             type="search"
             value={searchInput}
             onChange={(event) => {
               setSearchInput(event.target.value);
               setPage(1);
             }}
-            placeholder="Search products"
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return;
+
+              // First Escape clears the text, the next one leaves the field.
+              if (searchInput) changeFilter(setSearchInput, "");
+              else event.currentTarget.blur();
+            }}
+            placeholder="Search products  ( / )"
             aria-label="Search products"
+            aria-keyshortcuts="/"
             className="h-12 border-2 border-slate-300 bg-white pl-10 pr-10 text-base"
           />
           {searchInput ? (

@@ -22,12 +22,16 @@ interface CartState {
   lines: CartLine[];
   /** product_id -> shortage reported by the last failed checkout (422). */
   shortages: Record<number, StockShortage>;
+  /** The line the cashier touched last: the target of the +/- keyboard shortcuts and the row highlight. */
+  lastTouched: number | null;
 
   add: (product: Product) => AddResult;
   increment: (productId: number) => void;
   decrement: (productId: number) => void;
   remove: (productId: number) => void;
   clear: () => void;
+  /** Takes authoritative price/stock from a quote, so the cart never keeps a stale price. */
+  syncFromQuote: (items: { product_id: number; price: number; stock_quantity: number }[]) => void;
   /** Applies a 422 INSUFFICIENT_STOCK answer: caps quantities, drops sold-out lines, remembers the shortages. */
   applyShortages: (shortages: StockShortage[]) => void;
   dismissShortages: () => void;
@@ -38,6 +42,7 @@ export const useCartStore = create<CartState>()(
     (set, get) => ({
       lines: [],
       shortages: {},
+      lastTouched: null,
 
       add: (product) => {
         if (product.stock_quantity <= 0) return "out_of_stock";
@@ -48,6 +53,7 @@ export const useCartStore = create<CartState>()(
 
         set((state) => ({
           shortages: {},
+          lastTouched: product.id,
           lines: existing
             ? state.lines.map((line) =>
                 line.product_id === product.id
@@ -78,6 +84,7 @@ export const useCartStore = create<CartState>()(
       increment: (productId) =>
         set((state) => ({
           shortages: {},
+          lastTouched: productId,
           lines: state.lines.map((line) =>
             line.product_id === productId && line.quantity < line.stock_quantity
               ? { ...line, quantity: line.quantity + 1 }
@@ -86,24 +93,48 @@ export const useCartStore = create<CartState>()(
         })),
 
       decrement: (productId) =>
-        set((state) => ({
-          shortages: {},
-          lines: state.lines
+        set((state) => {
+          const lines = state.lines
             .map((line) =>
-              line.product_id === productId
-                ? { ...line, quantity: line.quantity - 1 }
-                : line,
+              line.product_id === productId ? { ...line, quantity: line.quantity - 1 } : line,
             )
-            .filter((line) => line.quantity > 0),
-        })),
+            .filter((line) => line.quantity > 0);
+
+          return {
+            shortages: {},
+            lines,
+            lastTouched: lines.some((line) => line.product_id === productId) ? productId : null,
+          };
+        }),
 
       remove: (productId) =>
         set((state) => ({
           shortages: {},
+          lastTouched: state.lastTouched === productId ? null : state.lastTouched,
           lines: state.lines.filter((line) => line.product_id !== productId),
         })),
 
-      clear: () => set({ lines: [], shortages: {} }),
+      clear: () => set({ lines: [], shortages: {}, lastTouched: null }),
+
+      syncFromQuote: (items) =>
+        set((state) => {
+          const byId = new Map(items.map((item) => [item.product_id, item]));
+
+          return {
+            lines: state.lines.map((line) => {
+              const fresh = byId.get(line.product_id);
+
+              return fresh
+                ? {
+                    ...line,
+                    price: fresh.price,
+                    stock_quantity: fresh.stock_quantity,
+                    quantity: Math.min(line.quantity, Math.max(fresh.stock_quantity, 1)),
+                  }
+                : line;
+            }),
+          };
+        }),
 
       applyShortages: (shortages) =>
         set((state) => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Banknote, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { ApiError, errorMessage, stockShortages } from "@/lib/api/errors";
 import { formatKhr, formatUsd } from "@/lib/format";
 import { fromCents, toCents } from "@/lib/money";
 import { cashTenderedSchema } from "@/schemas/checkout";
-import { selectCheckoutItems, useCartStore } from "@/stores/cart-store";
+import { selectCheckoutItems, selectTotals, useCartStore } from "@/stores/cart-store";
 import type { CashCheckoutResult, Order, Quote, StockShortage } from "@/types/order";
 
 const QUICK_AMOUNTS = [5, 10, 20, 50, 100] as const;
@@ -32,9 +32,12 @@ export function CashCheckoutModal({ onClose, onPaid }: CashCheckoutModalProps) {
   const lines = useCartStore((state) => state.lines);
   const applyShortages = useCartStore((state) => state.applyShortages);
   const clear = useCartStore((state) => state.clear);
+  const syncFromQuote = useCartStore((state) => state.syncFromQuote);
+  const queryClient = useQueryClient();
 
   // Snapshot of the cart when the modal opened: what we quote is what we charge.
   const [items] = useState(() => selectCheckoutItems(lines));
+  const [previewTotal] = useState(() => selectTotals(lines).total);
   const [tendered, setTendered] = useState("");
   const [checkoutShortages, setCheckoutShortages] = useState<StockShortage[]>([]);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -50,8 +53,21 @@ export function CashCheckoutModal({ onClose, onPaid }: CashCheckoutModalProps) {
   const quoteShortages = stockShortages(quote.error);
 
   useEffect(() => {
-    if (quoteShortages) applyShortages(quoteShortages);
-  }, [quoteShortages, applyShortages]);
+    if (quoteShortages) {
+      applyShortages(quoteShortages);
+      // Show the new stock badges on the menu right away.
+      void queryClient.invalidateQueries({ queryKey: ["products"] });
+    }
+  }, [quoteShortages, applyShortages, queryClient]);
+
+  // The quote is the truth: bring the cart's prices and stock caps in line with it.
+  const quoted = quote.data;
+
+  useEffect(() => {
+    if (quoted) syncFromQuote(quoted.items);
+  }, [quoted, syncFromQuote]);
+
+  const priceChanged = quoted !== undefined && toCents(quoted.total_price) !== toCents(previewTotal);
 
   const total = quote.data?.total_price ?? 0;
   const amount = Number.parseFloat(tendered);
@@ -75,6 +91,7 @@ export function CashCheckoutModal({ onClose, onPaid }: CashCheckoutModalProps) {
       if (found) {
         applyShortages(found);
         setCheckoutShortages(found);
+        void queryClient.invalidateQueries({ queryKey: ["products"] });
         return;
       }
 
@@ -154,6 +171,13 @@ export function CashCheckoutModal({ onClose, onPaid }: CashCheckoutModalProps) {
           </div>
         ) : (
           <div className="space-y-4">
+            {priceChanged ? (
+              <div role="status" className="rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm font-medium text-amber-950">
+                Prices or stock changed since you built this order. The total below is the current one
+                (was {formatUsd(previewTotal)}).
+              </div>
+            ) : null}
+
             <div className="rounded-xl bg-slate-900 p-4 text-white">
               <p className="text-sm text-slate-300">Total due</p>
               <p className="text-4xl font-extrabold tabular-nums">{formatUsd(quote.data.total_price)}</p>

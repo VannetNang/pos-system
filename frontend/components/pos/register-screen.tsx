@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CartPanel } from "@/components/pos/cart-panel";
 import { CashCheckoutModal } from "@/components/pos/cash-checkout-modal";
 import { KhqrCheckoutModal } from "@/components/pos/khqr-checkout-modal";
+import { PosShortcuts } from "@/components/pos/pos-shortcuts";
 import { ProductCatalog } from "@/components/pos/product-catalog";
 import { ReceiptModal } from "@/components/pos/receipt-modal";
 import type { Order } from "@/types/order";
@@ -37,6 +38,7 @@ export function RegisterScreen() {
 
   return (
     <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_400px]">
+      <PosShortcuts />
       <ProductCatalog />
       <CartPanel onPayCash={() => setPayment("cash")} onPayQr={() => setPayment("qr")} />
 

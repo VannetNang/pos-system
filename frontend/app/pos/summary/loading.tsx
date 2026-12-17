@@ -1,0 +1,11 @@
+import { CardsSkeleton, PageHeaderSkeleton, TableSkeleton } from "@/components/shared/skeletons";
+
+export default function SummaryLoading() {
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-4 p-4">
+      <PageHeaderSkeleton />
+      <CardsSkeleton />
+      <TableSkeleton rows={5} withFilters={false} />
+    </div>
+  );
+}
