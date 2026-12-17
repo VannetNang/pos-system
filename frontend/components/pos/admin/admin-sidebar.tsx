@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { Package, Store, LayoutDashboard, Users, Settings } from "lucide-react";
+import { Package, Store, LayoutDashboard, Users, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import type { SessionUser } from "@/types/user";
 
@@ -20,11 +20,17 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
     {
       title: "Dashboard",
       icon: LayoutDashboard,
-      url: "/admin/dashboard",
+      url: "/admin",
       color: "text-blue-500",
     },
     {
-      title: "Staffs",
+      title: "Orders",
+      icon: ClipboardList,
+      url: "/admin/orders",
+      color: "text-violet-600",
+    },
+    {
+      title: "Staff",
       icon: Users,
       url: "/admin/staff",
       color: "text-orange-500",
@@ -48,7 +54,7 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
               asChild
               className="hover:bg-transparent"
             >
-              <Link href="/admin/dashboard" className="flex items-center gap-3">
+              <Link href="/admin" className="flex items-center gap-3">
                 <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
                   <Store className="size-6" />
                 </div>
@@ -98,25 +104,6 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Optional Secondary Group for Settings */}
-        <SidebarGroup className="mt-auto">
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                className="h-11 opacity-70 hover:opacity-100"
-              >
-                <Link
-                  href="/admin/settings"
-                  className="flex items-center gap-4 px-3"
-                >
-                  <Settings className="size-6 shrink-0" />
-                  <span className="font-medium text-[15px]">Settings</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarGroup>
       </SidebarContent>
 
       {/* Footer */}

@@ -19,6 +19,7 @@ interface ApiOptions {
  */
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
   const hasBody = options.body !== undefined;
+  const isForm = options.body instanceof FormData;
 
   let response: Response;
 
@@ -29,9 +30,14 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
         method: options.method ?? "GET",
         headers: {
           Accept: "application/json",
-          ...(hasBody ? { "Content-Type": "application/json" } : {}),
+          // For FormData the browser sets the multipart boundary itself.
+          ...(hasBody && !isForm ? { "Content-Type": "application/json" } : {}),
         },
-        body: hasBody ? JSON.stringify(options.body) : undefined,
+        body: !hasBody
+          ? undefined
+          : isForm
+            ? (options.body as FormData)
+            : JSON.stringify(options.body),
         signal: options.signal,
         credentials: "same-origin",
       },

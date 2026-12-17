@@ -29,9 +29,13 @@ async function forward(request: NextRequest, context: Context): Promise<NextResp
     }
 
     const contentType = request.headers.get("content-type") ?? "";
+    const isJson = contentType.includes("application/json");
+    // Image uploads are the only multipart requests we accept.
+    const isUpload = contentType.includes("multipart/form-data") && path[0] === "products";
 
-    if (!contentType.includes("application/json")) {
-      return json(415, "Only JSON requests are accepted.");
+    // A bodyless DELETE/POST has no content type at all, which is fine.
+    if (contentType !== "" && !isJson && !isUpload) {
+      return json(415, "Unsupported content type.");
     }
   }
 
@@ -42,6 +46,7 @@ async function forward(request: NextRequest, context: Context): Promise<NextResp
   }
 
   const ip = clientIp(request);
+  const incomingType = request.headers.get("content-type");
   const target = `${getApiUrl()}/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;
 
   let upstream: Response;
@@ -52,10 +57,10 @@ async function forward(request: NextRequest, context: Context): Promise<NextResp
       headers: {
         Accept: "application/json",
         Authorization: `Bearer ${session.token}`,
-        ...(isRead ? {} : { "Content-Type": "application/json" }),
+        ...(isRead || !incomingType ? {} : { "Content-Type": incomingType }),
         ...(ip ? { "X-Forwarded-For": ip } : {}),
       },
-      body: isRead ? undefined : await request.text(),
+      body: isRead || !incomingType ? undefined : await request.arrayBuffer(),
       cache: "no-store",
     });
   } catch {

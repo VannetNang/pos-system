@@ -8,7 +8,24 @@ import {
   categoriesQueryKey,
   productsQueryKey,
 } from "@/lib/query/catalog";
+import { rangeForDays } from "@/lib/dates";
+import {
+  lowStockQueryOptions,
+  salesSeriesQueryOptions,
+  summaryQueryOptions,
+  topCategoriesQueryOptions,
+  topProductsQueryOptions,
+  topStaffQueryOptions,
+} from "@/lib/query/admin";
 import { dailySummaryQueryOptions } from "@/lib/query/orders";
+import type {
+  AnalyticsSummary,
+  LowStockData,
+  SalesSeries,
+  TopCategory,
+  TopProduct,
+  TopStaffMember,
+} from "@/types/admin";
 import type { CategoriesData } from "@/types/category";
 import type { DailySummary } from "@/types/order";
 import type { ProductsPage } from "@/types/product";
@@ -50,4 +67,58 @@ export async function prefetchDailySummary(date: string): Promise<void> {
     queryKey: dailySummaryQueryOptions(date).queryKey,
     queryFn: () => apiFetch<DailySummary>("orders/daily-summary", { query: { date } }),
   });
+}
+
+export const DEFAULT_SERIES_DAYS = 30;
+export const DEFAULT_TOP_PERIOD = "month" as const;
+
+/** Loads every dashboard widget in parallel on the server; the client hydrates with data on screen. */
+export async function prefetchAdminDashboard(): Promise<void> {
+  const client = getQueryClient();
+  const range = rangeForDays(DEFAULT_SERIES_DAYS);
+  const period = DEFAULT_TOP_PERIOD;
+
+  await Promise.all([
+    client.prefetchQuery({
+      queryKey: summaryQueryOptions().queryKey,
+      queryFn: () => apiFetch<AnalyticsSummary>("admin/analytics/summary"),
+    }),
+    client.prefetchQuery({
+      queryKey: salesSeriesQueryOptions(range).queryKey,
+      queryFn: () => apiFetch<SalesSeries>("admin/analytics/sales-series", { query: range }),
+    }),
+    client.prefetchQuery({
+      queryKey: topProductsQueryOptions(period).queryKey,
+      queryFn: async () =>
+        (
+          await apiFetch<{ products: TopProduct[] }>("admin/analytics/top-products", {
+            query: { period, limit: 5 },
+          })
+        ).products,
+    }),
+    client.prefetchQuery({
+      queryKey: topCategoriesQueryOptions(period).queryKey,
+      queryFn: async () =>
+        (
+          await apiFetch<{ categories: TopCategory[] }>("admin/analytics/top-categories", {
+            query: { period, limit: 5 },
+          })
+        ).categories,
+    }),
+    client.prefetchQuery({
+      queryKey: topStaffQueryOptions(period).queryKey,
+      queryFn: async () =>
+        (
+          await apiFetch<{ staff: TopStaffMember[] }>("admin/analytics/top-staff", {
+            query: { period, limit: 3 },
+          })
+        ).staff,
+    }),
+    client.prefetchQuery({
+      queryKey: lowStockQueryOptions().queryKey,
+      queryFn: async () =>
+        (await apiFetch<LowStockData>("admin/analytics/low-stock", { query: { limit: 10 } }))
+          .products,
+    }),
+  ]);
 }
