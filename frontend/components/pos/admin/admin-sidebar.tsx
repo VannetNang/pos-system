@@ -1,4 +1,3 @@
-import { getAuthUser } from "@/actions/getAuthUser";
 import UserFooter from "@/components/shared/sidebar-footer";
 import {
   Sidebar,
@@ -14,8 +13,9 @@ import {
 } from "@/components/ui/sidebar";
 import { Package, Store, LayoutDashboard, Users, Settings } from "lucide-react";
 import Link from "next/link";
+import type { SessionUser } from "@/types/user";
 
-const AdminSidebar = async () => {
+const AdminSidebar = ({ user }: { user: SessionUser }) => {
   const items = [
     {
       title: "Dashboard",
@@ -32,12 +32,10 @@ const AdminSidebar = async () => {
     {
       title: "Products",
       icon: Package,
-      url: "/admin/product",
+      url: "/admin/products",
       color: "text-emerald-500",
     },
   ];
-
-  const user = await getAuthUser();
 
   return (
     <Sidebar className="border-r border-border/50 shadow-sm">

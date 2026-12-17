@@ -127,7 +127,7 @@ export function AddProduct() {
 
               {preview ? (
                 <div className="relative h-32 w-full rounded-xl overflow-hidden border border-border">
-                  <Image
+                  <Image unoptimized
                     src={preview}
                     alt="Preview"
                     fill

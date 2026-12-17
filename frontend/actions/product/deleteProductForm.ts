@@ -1,46 +1,29 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
+import { requireAdmin } from "@/lib/dal";
+import { apiFetch } from "@/lib/api/server";
+import { toActionResult, type ActionResult } from "@/lib/api/action-result";
 
-export const deleteProductForm = async (_: unknown, formData: FormData) => {
+export async function deleteProductForm(
+  _: unknown,
+  formData: FormData,
+): Promise<ActionResult> {
+  await requireAdmin();
+
   const id = Number(formData.get("id"));
 
-  try {
-    const cookie = await cookies();
-
-    const token = cookie.get("token")?.value;
-
-    if (!token) return null;
-
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/products/${id}`,
-      {
-        method: "DELETE",
-        headers: {
-          Accept: "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      },
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return { success: false, errors: data.errors, message: data.message };
-    }
-
-    // use this to re-cache the data; making re-stale our old data
-    revalidatePath("/admin/product");
-
-    return { success: true };
-  } catch (error) {
-    const errorMessage =
-      error instanceof Error ? error.message : "Internal Server Error";
-
-    return {
-      success: false,
-      message: errorMessage,
-    };
+  if (!Number.isInteger(id) || id <= 0) {
+    return { success: false, message: "Invalid product." };
   }
-};
+
+  try {
+    await apiFetch(`products/${id}`, { method: "DELETE" });
+  } catch (error) {
+    return toActionResult(error);
+  }
+
+  revalidatePath("/admin/products");
+
+  return { success: true };
+}

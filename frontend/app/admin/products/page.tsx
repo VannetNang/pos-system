@@ -11,18 +11,18 @@ import {
 } from "@/components/ui/breadcrumb";
 import RenderCard from "@/components/pos/admin/product/render-card";
 import { AddProduct } from "@/components/pos/admin/product/add-product";
-import { Product } from "@/types/productType";
+import { apiFetch } from "@/lib/api/server";
+import type { ProductsPage } from "@/types/product";
 
 const ProductPage = async () => {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/products`);
+  // The API caps per_page at 100. Full admin pagination arrives with the admin step.
+  const { products: data } = await apiFetch<ProductsPage>("products", {
+    query: { per_page: 100, sort: "newest" },
+  });
 
-  const result = await response.json();
-
-  const data: Product[] = result?.data?.products;
-
-  // Calculate total products value
+  // Inventory value = what the stock on the shelf is worth (price x units)
   const totalSum = data.reduce((sum, product) => {
-    return sum + Number(product.price);
+    return sum + Number(product.price) * product.stock_quantity;
   }, 0);
 
   const inventoryValue = `$${totalSum.toFixed(2)}`;
