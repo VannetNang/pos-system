@@ -1,46 +1,44 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getAuthUser } from "./actions/getAuthUser";
+import { NextResponse, type NextRequest } from "next/server";
+import { SESSION_COOKIE, decryptSession } from "@/lib/session-crypto";
 
-const publicRoutes = ["/login"];
+/**
+ * Optimistic route protection. It only decrypts the cookie (no network call),
+ * so it adds ~0ms to navigation. The real checks live in the Data Access Layer
+ * (`verifySession` / `requireAdmin`) and in Laravel itself.
+ */
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const session = await decryptSession(request.cookies.get(SESSION_COOKIE)?.value);
 
-export const proxy = async (req: NextRequest) => {
-  const path = req.nextUrl.pathname;
-  const isProtected =
-    path.startsWith("/dashboard") || path.startsWith("/admin");
-  const isPublic = publicRoutes.includes(path);
-  const user = await getAuthUser();
-  const isAdmin = user?.role === "admin";
+  const home = session?.user.role === "admin" ? "/admin" : "/pos";
 
-  // access a protected route without login
-  if (!user && isProtected) {
-    return NextResponse.redirect(new URL("/login", req.nextUrl));
+  if (pathname === "/") {
+    return NextResponse.redirect(new URL(session ? home : "/login", request.url));
   }
 
-  // ignore "/" home page
-  if (path === "/") {
-    if (!user) {
-      return NextResponse.redirect(new URL("/login", req.nextUrl));
+  if (pathname === "/login") {
+    // A visit with ?expired=1 comes from /api/auth/expired, which cleared the cookie.
+    return session
+      ? NextResponse.redirect(new URL(home, request.url))
+      : NextResponse.next();
+  }
+
+  const isAdminArea = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isPosArea = pathname === "/pos" || pathname.startsWith("/pos/");
+
+  if (isAdminArea || isPosArea) {
+    if (!session) {
+      return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    const dashboard = isAdmin ? "/admin/dashboard" : "/dashboard";
-    return NextResponse.redirect(new URL(dashboard, req.nextUrl));
+    if (isAdminArea && session.user.role !== "admin") {
+      return NextResponse.redirect(new URL("/pos", request.url));
+    }
   }
 
-  // if logged in, but tryna access login page
-  if (user && isPublic) {
-    const dashboard = isAdmin ? "/admin/dashboard" : "/dashboard";
-    return NextResponse.redirect(new URL(dashboard, req.nextUrl));
-  }
-
-  // if staff tryna access admin route
-  if (path.startsWith("/admin") && !isAdmin) {
-    return NextResponse.redirect(new URL("/dashboard", req.nextUrl));
-  }
-
-  // otherwise, let the request proceed normally
   return NextResponse.next();
-};
+}
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };

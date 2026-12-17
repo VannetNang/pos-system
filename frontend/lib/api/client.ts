@@ -1,0 +1,67 @@
+import { ApiError, toApiError } from "@/lib/api/errors";
+import { buildQuery, type QueryValue } from "@/lib/api/query-string";
+
+type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+
+interface ApiOptions {
+  method?: Method;
+  body?: unknown;
+  query?: Record<string, QueryValue>;
+  signal?: AbortSignal;
+}
+
+/**
+ * Typed fetch for Client Components (TanStack Query). It talks to our own
+ * origin (`/api/bff/*`); the Route Handler adds the bearer token from the
+ * httpOnly cookie, so the token never reaches the browser.
+ *
+ * `path` is the Laravel path without `/api`, e.g. "products" or "orders/12".
+ */
+export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  const hasBody = options.body !== undefined;
+
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `/api/bff/${path.replace(/^\/+/, "")}${buildQuery(options.query)}`,
+      {
+        method: options.method ?? "GET",
+        headers: {
+          Accept: "application/json",
+          ...(hasBody ? { "Content-Type": "application/json" } : {}),
+        },
+        body: hasBody ? JSON.stringify(options.body) : undefined,
+        signal: options.signal,
+        credentials: "same-origin",
+      },
+    );
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+
+    throw new ApiError(503, "Cannot reach the server. Check your connection.", {
+      code: "NETWORK",
+    });
+  }
+
+  const body: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const error = toApiError(response.status, body);
+
+    // Session ended (logged out elsewhere, token revoked, account deactivated).
+    if (error.isUnauthenticated && typeof window !== "undefined") {
+      window.location.assign("/api/auth/expired");
+    }
+
+    throw error;
+  }
+
+  if (typeof body === "object" && body !== null && "status" in body && "data" in body) {
+    return (body as { data: T }).data;
+  }
+
+  return body as T;
+}
