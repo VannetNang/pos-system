@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { AlertCircle, CheckCircle2, Loader2, QrCode, RefreshCw, TimerOff } from "lucide-react";
 import { toast } from "sonner";
@@ -16,7 +16,8 @@ import {
 import { api } from "@/lib/api/client";
 import { ApiError, errorMessage, paidOrderFromError, stockShortages } from "@/lib/api/errors";
 import { formatCountdown, formatKhr, formatOrderNumber, formatUsd } from "@/lib/format";
-import { selectCheckoutItems, useCartStore } from "@/stores/cart-store";
+import { toCents } from "@/lib/money";
+import { selectCheckoutItems, selectTotals, useCartStore } from "@/stores/cart-store";
 import type { CancelQrResult, Order, OrderResult, QrCheckoutResult } from "@/types/order";
 
 type Phase = "creating" | "ready" | "paid" | "expired" | "error";
@@ -32,8 +33,10 @@ export function KhqrCheckoutModal({ onClose, onPaid }: KhqrCheckoutModalProps) {
   const lines = useCartStore((state) => state.lines);
   const applyShortages = useCartStore((state) => state.applyShortages);
   const clear = useCartStore((state) => state.clear);
+  const queryClient = useQueryClient();
 
   const [items] = useState(() => selectCheckoutItems(lines));
+  const [previewTotal] = useState(() => selectTotals(lines).total);
   const [phase, setPhase] = useState<Phase>("creating");
   const [result, setResult] = useState<QrCheckoutResult | null>(null);
   const [failure, setFailure] = useState<{ title: string; text: string } | null>(null);
@@ -66,6 +69,8 @@ export function KhqrCheckoutModal({ onClose, onPaid }: KhqrCheckoutModalProps) {
 
       if (found) {
         applyShortages(found);
+        // Refresh the menu so the updated stock badges show immediately.
+        void queryClient.invalidateQueries({ queryKey: ["products"] });
         setFailure({
           title: "Not enough stock",
           text: `${found
@@ -208,6 +213,12 @@ export function KhqrCheckoutModal({ onClose, onPaid }: KhqrCheckoutModalProps) {
 
         {phase === "ready" && result ? (
           <div className="space-y-4">
+            {toCents(result.order.total_price) !== toCents(previewTotal) ? (
+              <div role="status" className="rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm font-medium text-amber-950">
+                Prices changed since you built this order. This QR is for the current total (was {formatUsd(previewTotal)}).
+              </div>
+            ) : null}
+
             <div className="mx-auto w-fit rounded-2xl border-2 border-slate-900 bg-white p-4">
               <QRCodeSVG value={result.qr} size={248} level="M" marginSize={1} title="Bakong KHQR payment code" />
             </div>
