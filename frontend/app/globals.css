@@ -131,26 +131,66 @@
   }
 }
 
-/* Printable receipt: only #receipt-print is shown on paper. */
+/* Printable receipt: only #receipt-print (a copy rendered at the top level of <body>) reaches the paper. */
 @media print {
-  body * {
-    visibility: hidden;
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
   }
 
-  #receipt-print,
-  #receipt-print * {
-    visibility: visible;
+  /* Header, sidebar, dialogs, toasts, banners: everything that is not the receipt. */
+  body > *:not(#receipt-print) {
+    display: none !important;
   }
 
   #receipt-print {
-    position: absolute;
-    inset: 0 auto auto 0;
-    width: 80mm;
-    padding: 4mm;
-    margin: 0;
+    display: block !important;
+    box-sizing: border-box;
+    margin: 0 auto;
     color: #000;
     background: #fff;
-    box-shadow: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* 80 mm thermal roll: ~72 mm printable, continuous length. */
+  #receipt-print[data-format="thermal"] {
+    width: 80mm;
+    padding: 3mm 4mm;
+    font-size: 10.5pt;
+  }
+
+  /* Standard paper: a centred, larger receipt column. */
+  #receipt-print[data-format="a4"] {
+    width: 100%;
+    max-width: 120mm;
+    padding: 0;
+    font-size: 12pt;
+  }
+
+  #receipt-print .receipt-root {
+    font-size: inherit;
+    color: #000;
+  }
+
+  #receipt-print .receipt-strong {
+    font-size: 1.15em;
+  }
+
+  #receipt-print li,
+  #receipt-print .receipt-block {
+    break-inside: avoid;
+  }
+
+  #receipt-print * {
+    border-color: #000 !important;
+    color: #000 !important;
   }
 
   .no-print {
