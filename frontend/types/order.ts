@@ -93,10 +93,19 @@ export interface CancelQrResult {
   order: Order;
 }
 
+/** Totals for every order matching the active filters (not just the current page). */
+export interface OrdersSummary {
+  revenue: number;
+  orders_count: number;
+  average_order_value: number;
+  by_method: Record<PaymentMethod, MethodTotals>;
+}
+
 /** GET /orders -> data */
 export interface OrdersPage {
   orders: Order[];
   pagination: Pagination;
+  summary?: OrdersSummary;
 }
 
 export interface MethodTotals {

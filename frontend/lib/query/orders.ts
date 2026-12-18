@@ -15,9 +15,15 @@ export const ORDERS_PAGE_SIZE = 15;
 
 export interface OrdersFilter {
   status: OrderStatus | "all";
+  /** Order number search (admin), digits or #00009, or "". */
+  search?: string;
   paymentMethod: PaymentMethod | "all";
   /** Y-m-d, or "" for any day. */
   date: string;
+  /** Inclusive Y-m-d range start (admin date presets), or "". */
+  from?: string;
+  /** Inclusive Y-m-d range end (admin date presets), or "". */
+  to?: string;
   /** Admin only: filter by cashier. */
   userId: number | null;
   page: number;
@@ -26,8 +32,11 @@ export interface OrdersFilter {
 export function ordersQuery(filter: OrdersFilter): Record<string, QueryValue> {
   return {
     status: filter.status === "all" ? undefined : filter.status,
+    search: filter.search?.trim() || undefined,
     payment_method: filter.paymentMethod === "all" ? undefined : filter.paymentMethod,
     date: filter.date || undefined,
+    from: filter.from || undefined,
+    to: filter.to || undefined,
     user_id: filter.userId ?? undefined,
     page: filter.page,
     per_page: ORDERS_PAGE_SIZE,
@@ -40,6 +49,43 @@ export function ordersQueryOptions(filter: OrdersFilter) {
     queryFn: ({ signal }) =>
       api<OrdersPage>("orders", { query: ordersQuery(filter), signal }),
     placeholderData: keepPreviousData,
+  });
+}
+
+const EXPORT_PAGE_SIZE = 100;
+
+/** Every order matching a filter, page by page, for the admin CSV export. */
+export async function fetchAllOrders(filter: OrdersFilter, signal?: AbortSignal): Promise<Order[]> {
+  const all: Order[] = [];
+  let page = 1;
+  let lastPage = 1;
+
+  do {
+    const result = await api<OrdersPage>("orders", {
+      query: { ...ordersQuery({ ...filter, page }), per_page: EXPORT_PAGE_SIZE },
+      signal,
+    });
+
+    all.push(...result.orders);
+    lastPage = result.pagination.last_page;
+    page += 1;
+  } while (page <= lastPage);
+
+  return all;
+}
+
+/** The five latest completed orders for the admin dashboard feed. */
+export function recentOrdersQueryOptions() {
+  return queryOptions({
+    queryKey: ["orders", "recent"] as const,
+    queryFn: async ({ signal }) =>
+      (
+        await api<OrdersPage>("orders", {
+          query: { status: "completed", page: 1, per_page: 5 },
+          signal,
+        })
+      ).orders,
+    refetchInterval: 30_000,
   });
 }
 

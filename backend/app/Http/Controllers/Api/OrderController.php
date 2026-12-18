@@ -17,7 +17,7 @@ class OrderController extends Controller
     private const WITH = ['user:id,name', 'items.product'];
 
     /**
-     * GET /orders?status=completed|pending|cancelled|all&date=Y-m-d&payment_method=&user_id=&page=&per_page=
+     * GET /orders?status=completed|pending|cancelled|all&search=&date=Y-m-d&from=Y-m-d&to=Y-m-d&payment_method=&user_id=&page=&per_page=
      * Staff only ever see their own orders; admins see everyone's (and may
      * filter with user_id). An empty result is a normal 200, not a 404.
      */
@@ -25,7 +25,10 @@ class OrderController extends Controller
     {
         $request->validate([
             'status' => ['nullable', 'in:pending,completed,cancelled,all'],
+            'search' => ['nullable', 'string', 'max:50'],
             'date' => ['nullable', 'date_format:Y-m-d'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'payment_method' => ['nullable', 'in:cash,khqr'],
             'user_id' => ['nullable', 'integer'],
             'page' => ['nullable', 'integer', 'min:1'],
@@ -36,7 +39,7 @@ class OrderController extends Controller
         $status = $request->input('status', 'completed');
         $dateColumn = $status === 'completed' ? 'paid_at' : 'created_at';
 
-        $orders = Order::with(self::WITH)
+        $base = Order::query()
             ->when($status !== 'all', fn ($q) => $q->where('status', $status))
             ->when(! $user->isAdmin(), fn ($q) => $q->where('user_id', $user->id))
             ->when(
@@ -44,16 +47,71 @@ class OrderController extends Controller
                 fn ($q) => $q->where('user_id', $request->integer('user_id'))
             )
             ->when($request->filled('payment_method'), fn ($q) => $q->where('payment_method', $request->input('payment_method')))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                // Order numbers are written like #00009: keep only the digits and match the id.
+                $digits = preg_replace('/\D+/', '', (string) $request->input('search'));
+
+                if ($digits === '') {
+                    $q->whereRaw('1 = 0');
+                } else {
+                    $q->where('id', (int) $digits);
+                }
+            })
             ->when($request->filled('date'), function ($q) use ($request, $dateColumn) {
                 [$from, $to] = BusinessTime::dayRange(BusinessTime::parseDate($request->input('date')));
                 $q->whereBetween($dateColumn, [$from, $to]);
             })
+            ->when($request->filled('from') || $request->filled('to'), function ($q) use ($request, $dateColumn) {
+                $rangeFrom = $request->filled('from')
+                    ? BusinessTime::dayRange(BusinessTime::parseDate($request->input('from')))[0]
+                    : BusinessTime::dayRange(BusinessTime::parseDate($request->input('to')))[0];
+                $rangeTo = $request->filled('to')
+                    ? BusinessTime::dayRange(BusinessTime::parseDate($request->input('to')))[1]
+                    : BusinessTime::dayRange(BusinessTime::parseDate($request->input('from')))[1];
+                $q->whereBetween($dateColumn, [$rangeFrom, $rangeTo]);
+            })
+            ;
+
+        $orders = (clone $base)
+            ->with(self::WITH)
             ->latest('id')
             ->paginate($request->integer('per_page', 15));
+
+        // Totals over every matching order (not just this page) for the KPI cards.
+        $totals = (clone $base)
+            ->selectRaw('COUNT(*) as orders_count, COALESCE(SUM(total_price), 0) as revenue')
+            ->first();
+        $revenue = round((float) ($totals->revenue ?? 0), 2);
+        $ordersCount = (int) ($totals->orders_count ?? 0);
+
+        $byMethod = [
+            Order::METHOD_CASH => ['orders' => 0, 'revenue' => 0.0],
+            Order::METHOD_KHQR => ['orders' => 0, 'revenue' => 0.0],
+        ];
+
+        $methodRows = (clone $base)
+            ->selectRaw('payment_method, COUNT(*) as orders_count, COALESCE(SUM(total_price), 0) as revenue')
+            ->groupBy('payment_method')
+            ->get();
+
+        foreach ($methodRows as $row) {
+            if (isset($byMethod[$row->payment_method])) {
+                $byMethod[$row->payment_method] = [
+                    'orders' => (int) $row->orders_count,
+                    'revenue' => round((float) $row->revenue, 2),
+                ];
+            }
+        }
 
         return $this->ok([
             'orders' => OrderResource::collection($orders->items())->resolve(),
             'pagination' => $this->pagination($orders),
+            'summary' => [
+                'revenue' => $revenue,
+                'orders_count' => $ordersCount,
+                'average_order_value' => $ordersCount > 0 ? round($revenue / $ordersCount, 2) : 0.0,
+                'by_method' => $byMethod,
+            ],
         ], 'Orders retrieved successfully.');
     }
 
