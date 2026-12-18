@@ -5,7 +5,7 @@ export default function AdminProductsLoading() {
     <div className="space-y-5 px-4 py-6 pr-6 md:px-6">
       <PageHeaderSkeleton />
       <CardsSkeleton />
-      <TableSkeleton />
+      <TableSkeleton rows={8} columns={5} />
     </div>
   );
 }
