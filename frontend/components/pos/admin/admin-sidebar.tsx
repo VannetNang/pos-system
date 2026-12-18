@@ -11,7 +11,7 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { Package, Store, LayoutDashboard, Users, ClipboardList } from "lucide-react";
+import { Package, LayoutDashboard, Users, ClipboardList } from "lucide-react";
 import Link from "next/link";
 import type { SessionUser } from "@/types/user";
 
@@ -55,12 +55,11 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
               className="hover:bg-transparent"
             >
               <Link href="/admin" className="flex items-center gap-3">
-                <div className="flex aspect-square size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-md shadow-primary/20">
-                  <Store className="size-6" />
-                </div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/favicon.svg" alt="VoKi Mini Mart 24/7 logo" className="size-10" />
                 <div className="flex flex-col">
                   <span className="font-bold tracking-tight text-foreground">
-                    POS SYSTEM
+                                        VoKi Mini Mart 24/7
                   </span>
                   <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
                     Administrator
@@ -86,14 +85,13 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
                 <SidebarMenuButton
                   asChild
                   tooltip={item.title}
-                  className="h-11 rounded-lg transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
+                  className="h-[68px] rounded-xl transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
                 >
                   <Link
                     href={item.url}
                     className="flex items-center gap-4 px-3"
                   >
-                    {/* Increased Icon Size here */}
-                    <item.icon className={`size-5 shrink-0 ${item.color}`} />
+                    <item.icon className={`size-6 shrink-0 ${item.color}`} />
                     <span className="font-medium text-[15px]">
                       {item.title}
                     </span>

@@ -82,7 +82,7 @@ export function Pager({
       </Button>
       <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-slate-800">
         {fetching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-        Page {pagination.current_page} of {pagination.last_page} Â· {pagination.total} {noun}
+        Page {pagination.current_page} of {pagination.last_page} {"\u00b7"} {pagination.total} {noun}
       </span>
       <Button
         type="button"

@@ -7,6 +7,10 @@ import { Toaster } from "@/components/ui/sonner";
 export const metadata: Metadata = {
   title: { default: "POS", template: "%s | POS" },
   description: "Point of sale for cashiers and shop owners.",
+  icons: {
+    icon: [{ url: "/favicon-web.svg", type: "image/svg+xml" }],
+    shortcut: "/favicon-web.svg",
+  },
 };
 
 export const viewport: Viewport = {

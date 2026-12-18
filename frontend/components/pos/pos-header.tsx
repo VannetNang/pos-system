@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, LayoutDashboard, Loader2, LogOut, ReceiptText, Store, Wallet } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Loader2, LogOut, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/types/user";
 
 const TABS = [
-  { href: "/pos", label: "Register", icon: Store, exact: true },
+  { href: "/pos", label: "Order Menu", icon: ClipboardList, exact: true },
   { href: "/pos/summary", label: "My Shift", icon: Wallet, exact: false },
   { href: "/pos/orders", label: "Order History", icon: ClipboardList, exact: false },
 ] as const;
@@ -19,16 +19,15 @@ export function PosHeader({ user }: { user: SessionUser }) {
   const { logout, isPending } = useLogout();
 
   return (
-    <header className="no-print sticky top-0 z-30 border-b-2 border-slate-200 bg-white">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
-        <Link href="/pos" className="flex items-center gap-2 font-bold text-slate-900">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-slate-900 text-white">
-            <ReceiptText className="size-5" aria-hidden />
-          </span>
-          <span className="hidden sm:inline">POS</span>
+    <header className="no-print sticky top-0 z-30 border-b-2 border-[#4cc9f0]/30 bg-[#0d253f] text-[#f8f9fa]">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-x-6">
+        <Link href="/pos" className="flex items-center gap-2 font-bold text-[#f8f9fa]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/favicon.svg" alt="VoKi Mini Mart 24/7 logo" className="size-9" />
+          <span className="text-base sm:text-lg">VoKi Mini Mart 24/7</span>
         </Link>
 
-        <nav aria-label="Cashier navigation" className="flex gap-1">
+        <nav aria-label="Cashier navigation" className="order-last flex w-full gap-1 lg:order-none lg:w-auto lg:justify-center">
           {TABS.map((tab) => {
             const active = tab.exact ? pathname === tab.href : pathname.startsWith(tab.href);
 
@@ -40,8 +39,8 @@ export function PosHeader({ user }: { user: SessionUser }) {
                 className={cn(
                   "flex h-11 items-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors",
                   active
-                    ? "bg-slate-900 text-white"
-                    : "text-slate-700 hover:bg-slate-100",
+                    ? "bg-[#4cc9f0] text-[#0d253f]"
+                    : "text-[#f8f9fa]/80 hover:bg-white/10 hover:text-[#f8f9fa]",
                 )}
               >
                 <tab.icon className="size-4" aria-hidden />
@@ -51,9 +50,13 @@ export function PosHeader({ user }: { user: SessionUser }) {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-3 lg:justify-end">
           {user.role === "admin" ? (
-            <Button asChild variant="outline" className="h-11 border-2 border-slate-300 font-semibold">
+            <Button
+              asChild
+              variant="outline"
+              className="h-11 border-[#4cc9f0]/50 bg-transparent font-semibold text-[#f8f9fa] hover:bg-[#4cc9f0]/15 hover:text-[#f8f9fa]"
+            >
               <Link href="/admin">
                 <LayoutDashboard className="size-4" aria-hidden />
                 <span className="hidden md:inline">Admin Portal</span>
@@ -62,13 +65,13 @@ export function PosHeader({ user }: { user: SessionUser }) {
           ) : null}
 
           <div className="hidden text-right leading-tight sm:block">
-            <p className="text-sm font-semibold text-slate-900">{user.name}</p>
+            <p className="text-sm font-semibold text-[#f8f9fa]">{user.name}</p>
             <span
               className={cn(
                 "inline-block rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide",
                 user.role === "admin"
-                  ? "bg-emerald-100 text-emerald-900"
-                  : "bg-blue-100 text-blue-900",
+                  ? "bg-[#4cc9f0]/20 text-[#4cc9f0]"
+                  : "bg-white/15 text-[#f8f9fa]",
               )}
             >
               {user.role === "admin" ? "Admin" : "Cashier"}
@@ -77,10 +80,9 @@ export function PosHeader({ user }: { user: SessionUser }) {
 
           <Button
             type="button"
-            variant="outline"
             disabled={isPending}
             onClick={() => void logout()}
-            className="h-11 border-2 border-slate-300 font-semibold"
+            className="h-11 border-2 border-[#d90429] bg-[#d90429] font-semibold text-white hover:border-[#b50323] hover:bg-[#b50323]"
           >
             {isPending ? (
               <Loader2 className="size-4 animate-spin" aria-hidden />

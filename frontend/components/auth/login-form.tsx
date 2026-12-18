@@ -19,7 +19,7 @@ interface Banner {
 
 const DEMO_ACCOUNTS: { label: string; role: Role; email: string; password: string }[] = [
   { label: "Admin", role: "admin", email: "Boing@gmail.com", password: "password" },
-  { label: "Staff", role: "staff", email: "cashier@example.com", password: "password" },
+  { label: "Staff (Cashier)", role: "staff", email: "cashier@example.com", password: "password" },
 ];
 
 interface LoginResponseBody {
@@ -185,7 +185,7 @@ export function LoginForm({
             id="password"
             type="password"
             autoComplete="current-password"
-            placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+            placeholder={"\u2022".repeat(8)}
             aria-invalid={errors.password ? true : undefined}
             className="h-12 border-2 border-slate-300 text-base"
             {...register("password")}
@@ -198,7 +198,7 @@ export function LoginForm({
         <Button
           type="submit"
           disabled={isSubmitting}
-          className="h-12 w-full bg-slate-900 text-base font-semibold text-white hover:bg-slate-800"
+          className="h-12 w-full bg-[#0d253f] text-base font-semibold text-white hover:bg-[#0d253f]/90"
         >
           {isSubmitting ? (
             <Loader2 className="size-5 animate-spin" aria-hidden />
@@ -210,28 +210,41 @@ export function LoginForm({
       </form>
 
       {showDemo ? (
-        <div className="rounded-xl border-2 border-dashed border-slate-300 p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-600">
-            Demo accounts (development only)
+        <div className="rounded-xl border-2 border-dashed border-[#0d253f]/25 bg-[#0d253f]/[0.03] p-4">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#0d253f]/70">
+            Demo Accounts
           </p>
-          <div className="grid grid-cols-2 gap-3">
+          <ul className="space-y-2">
             {DEMO_ACCOUNTS.map((account) => (
-              <Button
+              <li
                 key={account.role}
-                type="button"
-                variant="outline"
-                onClick={() => fillDemo(account.email, account.password)}
-                className="h-12 justify-start gap-2 border-2 border-slate-300 font-semibold"
+                className="flex items-center gap-3 rounded-lg border-2 border-[#0d253f]/10 bg-white p-3"
               >
-                {account.role === "admin" ? (
-                  <ShieldCheck className="size-5 text-emerald-700" aria-hidden />
-                ) : (
-                  <UserRound className="size-5 text-blue-700" aria-hidden />
-                )}
-                {account.label}
-              </Button>
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#4cc9f0]/20">
+                  {account.role === "admin" ? (
+                    <ShieldCheck className="size-5 text-[#0d253f]" aria-hidden />
+                  ) : (
+                    <UserRound className="size-5 text-[#0d253f]" aria-hidden />
+                  )}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#0d253f]">{account.label}</p>
+                  <p className="truncate text-xs text-slate-600">
+                    {account.email} / {account.password}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => fillDemo(account.email, account.password)}
+                  aria-label={`Fill ${account.label} credentials`}
+                  className="h-9 shrink-0 border-2 border-[#4cc9f0] bg-transparent font-semibold text-[#0d253f] hover:bg-[#4cc9f0]/20 hover:text-[#0d253f]"
+                >
+                  Fill
+                </Button>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       ) : null}
     </div>

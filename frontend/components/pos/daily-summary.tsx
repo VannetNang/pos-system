@@ -1,15 +1,67 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { AlertCircle, Banknote, CalendarDays, Hash, QrCode, TrendingUp } from "lucide-react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { AlertCircle, Banknote, Hash, QrCode, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PosSelect, POS_DATE_INPUT_CLASS } from "@/components/pos/pos-select";
 import { ReceiptModal } from "@/components/pos/receipt-modal";
 import { errorMessage } from "@/lib/api/errors";
-import { formatOrderNumber, formatTime, formatUsd, todayInPhnomPenh } from "@/lib/format";
-import { dailySummaryQueryOptions } from "@/lib/query/orders";
+import { shiftDate } from "@/lib/dates";
+import {
+  formatLongDate,
+  formatOrderNumber,
+  formatTime,
+  formatUsd,
+  todayInPhnomPenh,
+} from "@/lib/format";
+import { dailySummaryQueryOptions, rangeSummaryQueryOptions } from "@/lib/query/orders";
+import { cn } from "@/lib/utils";
 import type { Order } from "@/types/order";
+
+type PeriodPreset = "today" | "yesterday" | "last3" | "last7" | "lastMonth" | "lastYear" | "custom";
+
+const PRESETS: { value: PeriodPreset; label: string; days: number | null }[] = [
+  { value: "today", label: "Today", days: 1 },
+  { value: "yesterday", label: "Yesterday", days: 0 },
+  { value: "last3", label: "Last 3 days", days: 3 },
+  { value: "last7", label: "Last 7 days", days: 7 },
+  { value: "lastMonth", label: "Last month", days: 30 },
+  { value: "lastYear", label: "Last year", days: 365 },
+  { value: "custom", label: "Custom", days: null },
+];
+
+/** The selected preset as an inclusive Y-m-d range in the business timezone. */
+function resolveRange(
+  preset: PeriodPreset,
+  customFrom: string,
+  customTo: string,
+  today: string,
+): { from: string; to: string; label: string } {
+  if (preset === "custom") {
+    const a = customFrom || today;
+    const b = customTo || today;
+    const from = a <= b ? a : b;
+    const to = a <= b ? b : a;
+
+    return { from, to, label: "Custom" };
+  }
+
+  if (preset === "yesterday") {
+    const yesterday = shiftDate(today, -1);
+
+    return { from: yesterday, to: yesterday, label: "Yesterday" };
+  }
+
+  const option = PRESETS.find((item) => item.value === preset) ?? PRESETS[0];
+  const days = option.days ?? 1;
+
+  return {
+    from: shiftDate(today, -(days - 1)),
+    to: today,
+    label: option.label,
+  };
+}
 
 function Kpi({
   icon: Icon,
@@ -31,45 +83,84 @@ function Kpi({
 }
 
 export function DailySummary({ initialDate }: { initialDate: string }) {
-  const [date, setDate] = useState(initialDate);
+  const today = todayInPhnomPenh();
+  const [preset, setPreset] = useState<PeriodPreset>("today");
+  const [customFrom, setCustomFrom] = useState(initialDate || today);
+  const [customTo, setCustomTo] = useState(initialDate || today);
   const [receipt, setReceipt] = useState<Order | null>(null);
 
-  const summary = useQuery({ ...dailySummaryQueryOptions(date), refetchInterval: 30_000 });
+  const range = resolveRange(preset, customFrom, customTo, today);
+  const isSingleDay = range.from === range.to;
+
+  const daySummary = useQuery({
+    ...dailySummaryQueryOptions(range.from),
+    enabled: isSingleDay,
+    refetchInterval: 30_000,
+  });
+  const rangeSummary = useQuery({
+    ...rangeSummaryQueryOptions(range.from, range.to),
+    enabled: !isSingleDay,
+    placeholderData: keepPreviousData,
+    refetchInterval: 30_000,
+  });
+  const summary = isSingleDay ? daySummary : rangeSummary;
+
   const data = summary.data;
-  const isToday = date === todayInPhnomPenh();
+  const rangeText = isSingleDay
+    ? formatLongDate(range.from)
+    : `${formatLongDate(range.from)} \u2013 ${formatLongDate(range.to)}`;
+  const subtitle = data?.cashier.name
+    ? `${data.cashier.name} \u00b7 ${data.timezone}`
+    : "Your sales in Asia/Phnom_Penh";
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 p-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
+    <div className="mx-auto w-full max-w-5xl space-y-4 px-6 py-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 md:flex-nowrap">
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-bold text-slate-900">My Shift</h1>
-          <p className="text-sm text-slate-600">
-            {data ? `${data.cashier.name} Â· ${data.timezone}` : "Your sales for the selected day"}
+          <p className="text-sm text-slate-600">{subtitle}</p>
+          <p className="mt-0.5 text-sm font-medium text-slate-600">
+            {"Showing: "}
+            {range.label} ({rangeText})
           </p>
         </div>
 
-        <div className="flex items-end gap-2">
-          <label className="space-y-1 text-sm font-semibold text-slate-800">
-            <span className="flex items-center gap-1">
-              <CalendarDays className="size-4" aria-hidden /> Date
-            </span>
-            <Input
-              type="date"
-              value={date}
-              max={todayInPhnomPenh()}
-              onChange={(event) => event.target.value && setDate(event.target.value)}
-              className="h-11 border-2 border-slate-300 bg-white"
-            />
-          </label>
-          {!isToday ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setDate(todayInPhnomPenh())}
-              className="h-11 border-2 border-slate-300 font-semibold"
-            >
-              Today
-            </Button>
+        <div className="flex shrink-0 flex-nowrap items-center gap-2">
+          <PosSelect
+            aria-label="Date range"
+            value={preset}
+            onChange={(event) => setPreset(event.target.value as PeriodPreset)}
+            className="w-44 shrink-0"
+          >
+            {PRESETS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </PosSelect>
+
+          {preset === "custom" ? (
+            <div className="flex shrink-0 flex-nowrap items-center gap-2">
+              <input
+                type="date"
+                aria-label="From date"
+                value={customFrom}
+                max={today}
+                onChange={(event) => event.target.value && setCustomFrom(event.target.value)}
+                className={cn(POS_DATE_INPUT_CLASS, "w-[138px] shrink-0")}
+              />
+              <span className="text-sm font-semibold text-slate-500" aria-hidden>
+                {"\u2013"}
+              </span>
+              <input
+                type="date"
+                aria-label="To date"
+                value={customTo}
+                max={today}
+                onChange={(event) => event.target.value && setCustomTo(event.target.value)}
+                className={cn(POS_DATE_INPUT_CLASS, "w-[138px] shrink-0")}
+              />
+            </div>
           ) : null}
         </div>
       </div>
@@ -122,7 +213,7 @@ export function DailySummary({ initialDate }: { initialDate: string }) {
         <h2 className="border-b-2 border-slate-200 px-4 py-3 font-bold text-slate-900">Recent transactions</h2>
 
         {data && data.recent_orders.length === 0 ? (
-          <p className="p-8 text-center text-slate-600">No sales for this day yet.</p>
+          <p className="p-8 text-center text-slate-600">No sales for this period yet.</p>
         ) : (
           <ul className="divide-y divide-slate-200">
             {(data?.recent_orders ?? []).map((order) => (
@@ -130,7 +221,7 @@ export function DailySummary({ initialDate }: { initialDate: string }) {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold tabular-nums text-slate-900">{formatOrderNumber(order.id)}</p>
                   <p className="text-sm text-slate-600">
-                    {formatTime(order.paid_at ?? order.created_at)} Â·{" "}
+                    {formatTime(order.paid_at ?? order.created_at)} {"\u00b7"}{" "}
                     {order.payment_method === "cash" ? "Cash" : "KHQR"}
                   </p>
                 </div>
