@@ -83,6 +83,32 @@ class AnalyticsController extends Controller
         ], 'Top staff retrieved successfully.');
     }
 
+    /** GET /admin/analytics/insights?period=day|week|month|all */
+    public function insights(Request $request): JsonResponse
+    {
+        $request->validate([
+            'period' => ['nullable', 'in:day,week,month,all'],
+        ]);
+
+        return $this->ok(
+            $this->analytics->insights($request->input('period', 'day')),
+            'Insights retrieved successfully.'
+        );
+    }
+
+    /** GET /admin/analytics/staff-performance?range=week|month|all */
+    public function staffPerformance(Request $request): JsonResponse
+    {
+        $request->validate([
+            'range' => ['nullable', 'in:week,month,all'],
+        ]);
+
+        return $this->ok(
+            $this->analytics->staffPerformance($request->input('range', 'month')),
+            'Staff performance retrieved successfully.'
+        );
+    }
+
     /** GET /admin/analytics/low-stock?threshold=10&limit=20 */
     public function lowStock(Request $request): JsonResponse
     {

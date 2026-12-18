@@ -3,8 +3,11 @@ import { api } from "@/lib/api/client";
 import type { QueryValue } from "@/lib/api/query-string";
 import type {
   AnalyticsSummary,
+  DashboardInsights,
   LowStockData,
   SalesSeries,
+  StaffPerformanceData,
+  StaffPerformanceRange,
   TopCategory,
   TopPeriod,
   TopProduct,
@@ -124,6 +127,7 @@ export interface StaffFilter {
   role: "staff" | "admin" | "all";
   active: "all" | "active" | "inactive";
   search: string;
+  sort?: "orders" | "revenue" | "";
   page: number;
 }
 
@@ -132,6 +136,7 @@ export function staffQuery(filter: StaffFilter): Record<string, QueryValue> {
     role: filter.role,
     is_active: filter.active === "all" ? undefined : filter.active === "active",
     search: filter.search.trim() || undefined,
+    sort: filter.sort || undefined,
     page: filter.page,
     per_page: STAFF_PAGE_SIZE,
   };
@@ -142,6 +147,22 @@ export function staffQueryOptions(filter: StaffFilter) {
     queryKey: ["users", staffQuery(filter)] as const,
     queryFn: ({ signal }) => api<UsersPage>("users", { query: staffQuery(filter), signal }),
     placeholderData: keepPreviousData,
+  });
+}
+
+export function insightsQueryOptions(period: TopPeriod) {
+  return queryOptions({
+    queryKey: [ADMIN_KEY, "insights", period] as const,
+    queryFn: ({ signal }) =>
+      api<DashboardInsights>("admin/analytics/insights", { query: { period }, signal }),
+  });
+}
+
+export function staffPerformanceQueryOptions(range: StaffPerformanceRange) {
+  return queryOptions({
+    queryKey: [ADMIN_KEY, "staff-performance", range] as const,
+    queryFn: ({ signal }) =>
+      api<StaffPerformanceData>("admin/analytics/staff-performance", { query: { range }, signal }),
   });
 }
 
