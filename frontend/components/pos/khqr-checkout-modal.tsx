@@ -228,7 +228,7 @@ export function KhqrCheckoutModal({ onClose, onPaid }: KhqrCheckoutModalProps) {
                 {formatKhr(result.amount_khr)}
               </p>
               <p className="text-sm tabular-nums text-slate-600">
-                {formatUsd(result.order.total_price)} Â· order {formatOrderNumber(result.order.id)}
+                {formatUsd(result.order.total_price)} {"\u00b7"} order {formatOrderNumber(result.order.id)}
               </p>
             </div>
 
