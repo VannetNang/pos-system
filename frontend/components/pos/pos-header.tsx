@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
 import { ClipboardList, LayoutDashboard, Loader2, LogOut, Wallet } from "lucide-react";
+import { activeShiftQueryOptions } from "@/lib/query/shifts";
 import { Button } from "@/components/ui/button";
 import { useLogout } from "@/hooks/use-logout";
 import { cn } from "@/lib/utils";
@@ -17,6 +19,9 @@ const TABS = [
 export function PosHeader({ user }: { user: SessionUser }) {
   const pathname = usePathname();
   const { logout, isPending } = useLogout();
+  const activeShift = useQuery({ ...activeShiftQueryOptions(), retry: false });
+  const shiftOpen = activeShift.data?.has_open_shift === true;
+  const shiftTitle = shiftOpen ? "Shift active" : "No open shift";
 
   return (
     <header className="no-print sticky top-0 z-30 border-b-2 border-[#4cc9f0]/30 bg-[#0d253f] text-[#f8f9fa]">
@@ -45,6 +50,17 @@ export function PosHeader({ user }: { user: SessionUser }) {
               >
                 <tab.icon className="size-4" aria-hidden />
                 {tab.label}
+                {tab.href === "/pos/summary" ? (
+                  <span
+                    title={shiftTitle}
+                    className={cn(
+                      "ml-0.5 size-2.5 shrink-0 rounded-full",
+                      shiftOpen ? "bg-[#38b000]" : "bg-[#ffd166]",
+                    )}
+                  >
+                    <span className="sr-only">{shiftTitle}</span>
+                  </span>
+                ) : null}
               </Link>
             );
           })}
