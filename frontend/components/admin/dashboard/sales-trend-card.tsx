@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Area,
+  Bar,
   CartesianGrid,
   ComposedChart,
   Line,
@@ -15,19 +16,26 @@ import {
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, ErrorBox, SegmentedTabs, inputClass } from "@/components/admin/common";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, ErrorBox, SegmentedTabs, inputClass, primaryButton } from "@/components/admin/common";
 import { daysBetween, formatShortDate, rangeForDays } from "@/lib/dates";
 import { formatUsd, todayInPhnomPenh } from "@/lib/format";
 import { salesSeriesQueryOptions, type DateRange } from "@/lib/query/admin";
 import type { SalesPoint } from "@/types/admin";
 
 type Preset = "7" | "30" | "90" | "custom";
+type ChartType = "line" | "bar";
 
 const PRESETS: { value: Preset; label: string }[] = [
   { value: "7", label: "Last 7 days" },
   { value: "30", label: "Last 30 days" },
   { value: "90", label: "Last 90 days" },
   { value: "custom", label: "Custom" },
+];
+
+const CHART_TYPES: { value: ChartType; label: string }[] = [
+  { value: "line", label: "Line" },
+  { value: "bar", label: "Bar" },
 ];
 
 interface TooltipPayloadItem {
@@ -41,14 +49,15 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Tooltip
 
   return (
     <div className="rounded-lg border-2 border-slate-300 bg-white px-3 py-2 text-sm shadow-lg">
-      <p className="font-semibold text-slate-900">{formatShortDate(point.date)}</p>
-      <p className="tabular-nums text-emerald-800">Revenue: {formatUsd(point.revenue)}</p>
-      <p className="tabular-nums text-slate-800">Orders: {point.orders}</p>
+      <p className="font-semibold text-[#0d253f]">{formatShortDate(point.date)}</p>
+      <p className="tabular-nums text-[#0096c7]">Revenue: {formatUsd(point.revenue)}</p>
+      <p className="tabular-nums text-[#0d253f]">Orders: {point.orders}</p>
     </div>
   );
 }
 
 export function SalesTrendCard() {
+  const [chartType, setChartType] = useState<ChartType>("line");
   const [preset, setPreset] = useState<Preset>("30");
   const [range, setRange] = useState<DateRange>(() => rangeForDays(30));
   const [customFrom, setCustomFrom] = useState(range.from);
@@ -85,7 +94,17 @@ export function SalesTrendCard() {
   return (
     <Card
       title="Sales trend"
-      action={<SegmentedTabs label="Date range" value={preset} onChange={choosePreset} options={PRESETS} />}
+      action={
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedTabs
+            label="Chart type"
+            value={chartType}
+            onChange={setChartType}
+            options={CHART_TYPES}
+          />
+          <SegmentedTabs label="Date range" value={preset} onChange={choosePreset} options={PRESETS} />
+        </div>
+      }
     >
       {preset === "custom" ? (
         <div className="mb-4 flex flex-wrap items-end gap-3">
@@ -109,7 +128,7 @@ export function SalesTrendCard() {
               className={inputClass}
             />
           </label>
-          <Button type="button" onClick={applyCustom} className="h-11 bg-slate-900 text-white hover:bg-slate-800">
+          <Button type="button" onClick={applyCustom} className={primaryButton}>
             Apply
           </Button>
           {customError ? <p className="text-sm font-medium text-red-700">{customError}</p> : null}
@@ -120,26 +139,47 @@ export function SalesTrendCard() {
         <ErrorBox error={series.error} onRetry={() => void series.refetch()} />
       ) : (
         <>
-          <div className="mb-3 flex flex-wrap gap-6 text-sm text-slate-700">
-            <p>
-              Revenue <strong className="text-lg tabular-nums text-slate-900">{formatUsd(totalRevenue)}</strong>
-            </p>
-            <p>
-              Orders <strong className="text-lg tabular-nums text-slate-900">{totalOrders}</strong>
-            </p>
-            {series.isFetching ? <Loader2 className="size-4 animate-spin self-center" aria-label="Loading" /> : null}
+          <div className="mb-3 flex flex-wrap items-center gap-6 text-sm text-slate-700">
+            {series.isPending ? (
+              <>
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-16" />
+                  <Skeleton className="h-6 w-20" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <Skeleton className="h-4 w-12" />
+                  <Skeleton className="h-6 w-10" />
+                </div>
+              </>
+            ) : (
+              <>
+                <p>
+                  Revenue <strong className="text-lg tabular-nums text-[#0d253f]">{formatUsd(totalRevenue)}</strong>
+                </p>
+                <p>
+                  Orders <strong className="text-lg tabular-nums text-[#0d253f]">{totalOrders}</strong>
+                </p>
+              </>
+            )}
+            {series.isFetching && !series.isPending ? (
+              <Loader2 className="size-4 animate-spin self-center text-[#0096c7]" aria-label="Loading" />
+            ) : null}
           </div>
 
-          <div className="h-72 w-full" role="img" aria-label="Daily revenue and orders chart">
+          <div
+            className="h-72 w-full"
+            role="img"
+            aria-label={`Daily revenue and orders ${chartType} chart`}
+          >
             {series.isPending ? (
-              <div className="h-full animate-pulse rounded-lg bg-slate-100" />
+              <Skeleton className="h-full w-full rounded-lg" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
                   <defs>
                     <linearGradient id="revenueFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#047857" stopOpacity={0.35} />
-                      <stop offset="100%" stopColor="#047857" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#0096c7" stopOpacity={0.35} />
+                      <stop offset="100%" stopColor="#0096c7" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" vertical={false} />
@@ -163,24 +203,47 @@ export function SalesTrendCard() {
                     width={32}
                   />
                   <Tooltip content={<ChartTooltip />} />
-                  <Area
-                    yAxisId="revenue"
-                    type="monotone"
-                    dataKey="revenue"
-                    stroke="#047857"
-                    strokeWidth={2.5}
-                    fill="url(#revenueFill)"
-                    isAnimationActive={false}
-                  />
-                  <Line
-                    yAxisId="orders"
-                    type="monotone"
-                    dataKey="orders"
-                    stroke="#0f172a"
-                    strokeWidth={2}
-                    dot={false}
-                    isAnimationActive={false}
-                  />
+                  {chartType === "line" ? (
+                    <>
+                      <Area
+                        yAxisId="revenue"
+                        type="monotone"
+                        dataKey="revenue"
+                        stroke="#0096c7"
+                        strokeWidth={2.5}
+                        fill="url(#revenueFill)"
+                        isAnimationActive={false}
+                      />
+                      <Line
+                        yAxisId="orders"
+                        type="monotone"
+                        dataKey="orders"
+                        stroke="#0d253f"
+                        strokeWidth={2}
+                        dot={false}
+                        isAnimationActive={false}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Bar
+                        yAxisId="revenue"
+                        dataKey="revenue"
+                        fill="#0096c7"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={18}
+                        isAnimationActive={false}
+                      />
+                      <Bar
+                        yAxisId="orders"
+                        dataKey="orders"
+                        fill="#0d253f"
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={18}
+                        isAnimationActive={false}
+                      />
+                    </>
+                  )}
                 </ComposedChart>
               </ResponsiveContainer>
             )}
@@ -188,11 +251,11 @@ export function SalesTrendCard() {
 
           <p className="mt-2 flex flex-wrap gap-4 text-xs text-slate-600">
             <span>
-              <span className="mr-1 inline-block size-2.5 rounded-sm bg-emerald-700" aria-hidden />
+              <span className="mr-1 inline-block size-2.5 rounded-sm bg-[#0096c7]" aria-hidden />
               Revenue (USD, left axis)
             </span>
             <span>
-              <span className="mr-1 inline-block size-2.5 rounded-sm bg-slate-900" aria-hidden />
+              <span className="mr-1 inline-block size-2.5 rounded-sm bg-[#0d253f]" aria-hidden />
               Orders (right axis)
             </span>
             <span>Days in Asia/Phnom_Penh time</span>
