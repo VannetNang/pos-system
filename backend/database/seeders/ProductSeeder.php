@@ -19,100 +19,131 @@ class ProductSeeder extends Seeder
             return;
         }
 
-        $categories = [
-            'Coffee',
-            'Tea & Matcha',
-            'Pastries',
-            'Cold Drinks',
-        ];
-
         $categoryMap = [];
-        foreach ($categories as $name) {
-            $categoryMap[$name] = Category::firstOrCreate(
+        foreach (CategorySeeder::CATEGORIES as $name) {
+            $categoryMap[$name] = Category::updateOrCreate(
                 ['slug' => Str::slug($name)],
                 ['name' => $name]
             );
         }
 
+        // Soft-delete old demo products with placeholder images so the catalog is clean.
+        Product::where('image_url', 'like', '%placehold.co%')->delete();
+
         $products = [
-            [
-                'name' => 'Iced Latte',
-                'description' => 'Double shot espresso poured over cold milk and ice.',
-                'price' => 3.50,
-                'stock_quantity' => 45,
-                'category' => 'Coffee',
-                'image_url' => 'https://placehold.co/600x600/e2e8f0/0f172a?text=Iced+Latte',
-            ],
-            [
-                'name' => 'Hot Americano',
-                'description' => 'Rich espresso diluted with hot water.',
-                'price' => 2.50,
-                'stock_quantity' => 60,
-                'category' => 'Coffee',
-                'image_url' => 'https://placehold.co/600x600/e2e8f0/0f172a?text=Americano',
-            ],
-            [
-                'name' => 'Caramel Macchiato',
-                'description' => 'Espresso with vanilla syrup, steamed milk, and caramel drizzle.',
-                'price' => 4.25,
-                'stock_quantity' => 8, // low stock alert
-                'category' => 'Coffee',
-                'image_url' => 'https://placehold.co/600x600/e2e8f0/0f172a?text=Macchiato',
-            ],
-            [
-                'name' => 'Iced Matcha Latte',
-                'description' => 'Ceremonial-grade matcha whisked with fresh milk over ice.',
-                'price' => 4.00,
-                'stock_quantity' => 25,
-                'category' => 'Tea & Matcha',
-                'image_url' => 'https://placehold.co/600x600/dcfce7/14532d?text=Matcha+Latte',
-            ],
-            [
-                'name' => 'Lemon Iced Tea',
-                'description' => 'Refreshing black tea with freshly squeezed lemon.',
-                'price' => 2.75,
-                'stock_quantity' => 50,
-                'category' => 'Tea & Matcha',
-                'image_url' => 'https://placehold.co/600x600/fef9c3/713f12?text=Lemon+Tea',
-            ],
-            [
-                'name' => 'Butter Croissant',
-                'description' => 'Flaky, golden-baked French butter croissant.',
-                'price' => 2.50,
-                'stock_quantity' => 5, // low stock alert
-                'category' => 'Pastries',
-                'image_url' => 'https://placehold.co/600x600/ffedd5/7c2d12?text=Croissant',
-            ],
-            [
-                'name' => 'Chocolate Muffin',
-                'description' => 'Moist double-chocolate muffin.',
-                'price' => 2.75,
-                'stock_quantity' => 0, // out of stock test
-                'category' => 'Pastries',
-                'image_url' => 'https://placehold.co/600x600/f1f5f9/334155?text=Muffin',
-            ],
-            [
-                'name' => 'Sparkling Peach Soda',
-                'description' => 'Chilled sparkling water infused with peach syrup.',
-                'price' => 3.00,
-                'stock_quantity' => 30,
-                'category' => 'Cold Drinks',
-                'image_url' => 'https://placehold.co/600x600/ffe4e6/881337?text=Peach+Soda',
-            ],
+            ['name' => 'Sapporo Ichiban Miso Ramen', 'description' => 'Japanese instant ramen with savory miso broth and springy noodles.', 'price' => 1.50, 'stock_quantity' => 42, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31296042/pexels-photo-31296042.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Nissin Cup Noodles Original', 'description' => 'Classic Japanese cup noodles in soy sauce flavor, ready in 3 minutes.', 'price' => 1.25, 'stock_quantity' => 55, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31810758/pexels-photo-31810758.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Nissin Cup Noodles Seafood', 'description' => 'Cup noodles with seafood broth and crab stick pieces.', 'price' => 1.50, 'stock_quantity' => 6, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31810760/pexels-photo-31810760.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Maruchan Instant Ramen Chicken', 'description' => 'Quick-cooking ramen block with chicken seasoning.', 'price' => 1.00, 'stock_quantity' => 38, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/29514833/pexels-photo-29514833.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Udon Noodle Pack', 'description' => 'Thick, chewy Sanuki-style udon noodles for hot soup or stir-fry.', 'price' => 2.50, 'stock_quantity' => 24, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31286787/pexels-photo-31286787.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Instant Udon Bowl', 'description' => 'Japanese instant udon bowl with dashi broth and fried tofu.', 'price' => 2.75, 'stock_quantity' => 18, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/34991765/pexels-photo-34991765.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'House Java Curry Roux', 'description' => 'Spicy Japanese curry roux cubes for a rich, aromatic curry.', 'price' => 3.25, 'stock_quantity' => 16, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/30700760/pexels-photo-30700760.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Golden Curry Medium Hot', 'description' => 'S&B Golden Curry roux with medium heat, makes 12 servings.', 'price' => 3.50, 'stock_quantity' => 22, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/30700759/pexels-photo-30700759.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Marukome Instant Miso Soup', 'description' => 'Instant miso soup with tofu and green onion, 8 servings.', 'price' => 2.25, 'stock_quantity' => 30, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31393432/pexels-photo-31393432.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Ajinomoto Miso Soup Tofu', 'description' => 'Freeze-dried tofu miso soup packets, light and savory.', 'price' => 2.00, 'stock_quantity' => 7, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31317030/pexels-photo-31317030.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Onigiri Rice Ball Tuna Mayo', 'description' => 'Fresh Japanese rice ball filled with tuna mayonnaise.', 'price' => 1.75, 'stock_quantity' => 15, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/35042590/pexels-photo-35042590.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Onigiri Salmon', 'description' => 'Rice ball wrapped in nori with flaked salted salmon.', 'price' => 1.90, 'stock_quantity' => 0, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31296044/pexels-photo-31296044.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Gyudon Rice Bowl', 'description' => 'Japanese beef and onion rice bowl, ready to heat and eat.', 'price' => 3.99, 'stock_quantity' => 12, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/30682898/pexels-photo-30682898.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Frozen Gyoza Pork', 'description' => 'Frozen Japanese pork dumplings, 12 pieces with crispy pan-fry.', 'price' => 4.50, 'stock_quantity' => 20, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/26390887/pexels-photo-26390887.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Frozen Gyoza Chicken', 'description' => 'Frozen chicken and cabbage gyoza, 12 pieces per pack.', 'price' => 4.25, 'stock_quantity' => 8, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/13055484/pexels-photo-13055484.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Golden Curry Mild', 'description' => 'S&B Golden Curry mild roux for family-friendly Japanese curry.', 'price' => 3.25, 'stock_quantity' => 26, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/30700761/pexels-photo-30700761.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Nissin Demae Ramen Tonkotsu', 'description' => 'Instant ramen with creamy tonkotsu pork bone flavor.', 'price' => 1.25, 'stock_quantity' => 45, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/35684586/pexels-photo-35684586.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Shirakiku Sushi Rice', 'description' => 'Premium short-grain Japanese rice for sushi and rice bowls, 2 kg.', 'price' => 8.50, 'stock_quantity' => 14, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/30700762/pexels-photo-30700762.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kikkoman Soy Sauce', 'description' => 'Naturally brewed Japanese soy sauce, 500 ml bottle.', 'price' => 3.75, 'stock_quantity' => 34, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/30173542/pexels-photo-30173542.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Marukan Rice Vinegar', 'description' => 'Mild Japanese rice vinegar for sushi rice and dressings, 300 ml.', 'price' => 2.95, 'stock_quantity' => 21, 'category' => 'Foods', 'image_url' => 'https://images.pexels.com/photos/31302053/pexels-photo-31302053.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Takis Fuego', 'description' => 'Rolled corn chips with intense hot chili and lime flavor.', 'price' => 1.75, 'stock_quantity' => 48, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/13060681/pexels-photo-13060681.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Takis Blue Heat', 'description' => 'Rolled corn chips with fiery blue heat chili flavor.', 'price' => 1.75, 'stock_quantity' => 36, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/13060680/pexels-photo-13060680.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Pocky Chocolate', 'description' => 'Crispy biscuit sticks coated in smooth milk chocolate.', 'price' => 1.50, 'stock_quantity' => 60, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/317969/pexels-photo-317969.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Pocky Strawberry', 'description' => 'Biscuit sticks dipped in sweet strawberry cream.', 'price' => 1.50, 'stock_quantity' => 5, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/16240312/pexels-photo-16240312.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Calbee Potato Chips Sea Salt', 'description' => 'Thin, crispy Japanese potato chips with sea salt.', 'price' => 1.60, 'stock_quantity' => 40, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/13060679/pexels-photo-13060679.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Calbee Shrimp Chips', 'description' => 'Light and airy Japanese shrimp crackers, Kappa Ebisen style.', 'price' => 1.75, 'stock_quantity' => 32, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/13060695/pexels-photo-13060695.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Jagabee Potato Sticks', 'description' => 'Crunchy straight-cut potato sticks with a light salt taste.', 'price' => 1.40, 'stock_quantity' => 28, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/1616036/pexels-photo-1616036.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Koala\'s March Chocolate', 'description' => 'Bite-size koala-shaped biscuits filled with chocolate cream.', 'price' => 1.35, 'stock_quantity' => 44, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/13048851/pexels-photo-13048851.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Koala\'s March Strawberry', 'description' => 'Koala biscuits with sweet strawberry cream filling.', 'price' => 1.35, 'stock_quantity' => 7, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/16240313/pexels-photo-16240313.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hi-Chew Strawberry', 'description' => 'Soft, chewy Japanese fruit candy with real strawberry flavor.', 'price' => 1.25, 'stock_quantity' => 52, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/14147300/pexels-photo-14147300.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hi-Chew Grape', 'description' => 'Chewy grape-flavored Japanese candy, individually wrapped.', 'price' => 1.25, 'stock_quantity' => 39, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/11251712/pexels-photo-11251712.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kasugai Gummy Peach', 'description' => 'Soft Japanese gummy candy made with real peach juice.', 'price' => 2.10, 'stock_quantity' => 25, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/13048855/pexels-photo-13048855.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kasugai Gummy Muscat', 'description' => 'Japanese muscat grape gummy candy with juicy flavor.', 'price' => 2.10, 'stock_quantity' => 0, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/14147300/pexels-photo-14147300.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kameda Rice Crackers', 'description' => 'Assorted Japanese rice crackers, crispy and lightly salted.', 'price' => 1.90, 'stock_quantity' => 33, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/31012229/pexels-photo-31012229.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Senbei Soy Sauce Rice Crackers', 'description' => 'Traditional soy sauce glazed rice crackers, individually wrapped.', 'price' => 2.25, 'stock_quantity' => 17, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/35213746/pexels-photo-35213746.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hello Panda Chocolate', 'description' => 'Cute panda biscuits filled with rich chocolate cream.', 'price' => 1.40, 'stock_quantity' => 46, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/317969/pexels-photo-317969.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Meiji Chocolate Bar', 'description' => 'Smooth and creamy Japanese milk chocolate bar.', 'price' => 1.20, 'stock_quantity' => 58, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/4110533/pexels-photo-4110533.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Pretz Pizza', 'description' => 'Savory pretzel sticks seasoned with pizza flavor.', 'price' => 1.45, 'stock_quantity' => 27, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/16240312/pexels-photo-16240312.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Calbee Pizza Potato Chips', 'description' => 'Japanese potato chips with rich pizza seasoning.', 'price' => 1.80, 'stock_quantity' => 19, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/31012755/pexels-photo-31012755.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Wasabi Peas', 'description' => 'Crunchy roasted peas coated with spicy wasabi.', 'price' => 1.95, 'stock_quantity' => 23, 'category' => 'Snacks', 'image_url' => 'https://images.pexels.com/photos/36121004/pexels-photo-36121004.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Biore UV Aqua Rich', 'description' => 'Lightweight watery sunscreen SPF50+ PA++++, 50 g.', 'price' => 12.50, 'stock_quantity' => 26, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/16615433/pexels-photo-16615433.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Biore UV Kids Milk', 'description' => 'Gentle milk sunscreen for kids, SPF50 PA+++, 90 ml.', 'price' => 9.90, 'stock_quantity' => 8, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/20896018/pexels-photo-20896018.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hada Labo Gokujyun Lotion', 'description' => 'Hydrating hyaluronic acid lotion for dewy skin, 170 ml.', 'price' => 13.50, 'stock_quantity' => 22, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/13779257/pexels-photo-13779257.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hada Labo Foaming Cleanser', 'description' => 'Rich foaming face wash with hyaluronic acid, pump bottle.', 'price' => 10.50, 'stock_quantity' => 18, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/18992755/pexels-photo-18992755.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Senka Perfect Whip', 'description' => 'Popular Japanese foaming facial cleanser with silk essence.', 'price' => 7.50, 'stock_quantity' => 35, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/11812426/pexels-photo-11812426.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Senka Perfect Whip White', 'description' => 'Brightening foaming cleanser with white clay and silk.', 'price' => 8.50, 'stock_quantity' => 4, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/13779259/pexels-photo-13779259.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'DHC Lip Cream', 'description' => 'Moisturizing lip balm with olive oil and vitamin E.', 'price' => 6.50, 'stock_quantity' => 54, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/13779254/pexels-photo-13779254.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'DHC Deep Cleansing Oil', 'description' => 'Olive oil based makeup remover that rinses clean, 200 ml.', 'price' => 18.00, 'stock_quantity' => 12, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/6690879/pexels-photo-6690879.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Melano CC Essence', 'description' => 'Vitamin C brightening essence for dark spots, 20 ml.', 'price' => 14.90, 'stock_quantity' => 20, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/13779252/pexels-photo-13779252.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Melano CC Sheet Mask', 'description' => 'Vitamin C and lemon extract sheet mask, 20 sheets.', 'price' => 11.50, 'stock_quantity' => 6, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/7319126/pexels-photo-7319126.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Curel Moisture Cream', 'description' => 'Ceramide care moisturizing cream for dry, sensitive skin.', 'price' => 16.00, 'stock_quantity' => 15, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/7941454/pexels-photo-7941454.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Curel Foaming Facial Wash', 'description' => 'Gentle ceramide foaming cleanser for sensitive skin.', 'price' => 12.00, 'stock_quantity' => 19, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/6690233/pexels-photo-6690233.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Shiseido Fino Hair Mask', 'description' => 'Premium touch hair mask for smooth, glossy hair, 230 g.', 'price' => 9.50, 'stock_quantity' => 41, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/5911994/pexels-photo-5911994.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Shiseido Senka Cleansing Oil', 'description' => 'Senka all clear cleansing oil with silky makeup removal.', 'price' => 11.00, 'stock_quantity' => 28, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/5911991/pexels-photo-5911991.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Sana Soy Milk Cream', 'description' => 'Retinol and soy milk moisturizing cream for plump skin.', 'price' => 10.00, 'stock_quantity' => 16, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/6690239/pexels-photo-6690239.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kose Softymo Cleansing Oil', 'description' => 'Speedy cleansing oil removes makeup and washes off easily.', 'price' => 9.00, 'stock_quantity' => 24, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/6963147/pexels-photo-6963147.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kikumasamune Sake Lotion', 'description' => 'High-moisture sake-based lotion for bright, supple skin.', 'price' => 13.00, 'stock_quantity' => 14, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/13779257/pexels-photo-13779257.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'LuLuLun Sheet Mask', 'description' => 'Daily hydrating sheet mask pack, 7 sheets, made in Japan.', 'price' => 8.50, 'stock_quantity' => 30, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/7319126/pexels-photo-7319126.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Megrhythm Steam Eye Mask', 'description' => 'Self-warming steam eye masks for tired eyes, 5 pack.', 'price' => 7.50, 'stock_quantity' => 9, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/5911994/pexels-photo-5911994.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Daiso Makeup Sponge Set', 'description' => 'Soft blending makeup sponges for an even base.', 'price' => 2.50, 'stock_quantity' => 6, 'category' => 'Skin Care', 'image_url' => 'https://images.pexels.com/photos/11812426/pexels-photo-11812426.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Matcha Mochi Ice Cream', 'description' => 'Chewy mochi wrapped around creamy matcha ice cream.', 'price' => 4.50, 'stock_quantity' => 22, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31302290/pexels-photo-31302290.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Strawberry Mochi Daifuku', 'description' => 'Soft mochi stuffed with sweet strawberry red bean paste.', 'price' => 4.25, 'stock_quantity' => 17, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/32027933/pexels-photo-32027933.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'KitKat Matcha', 'description' => 'Nestle KitKat wafer fingers with rich Uji matcha flavor.', 'price' => 1.75, 'stock_quantity' => 50, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31987445/pexels-photo-31987445.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'KitKat Sakura', 'description' => 'Limited-edition KitKat with delicate cherry blossom flavor.', 'price' => 1.75, 'stock_quantity' => 8, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31987441/pexels-photo-31987441.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hokkaido Cheesecake', 'description' => 'Creamy baked cheesecake made with Hokkaido milk and cheese.', 'price' => 6.50, 'stock_quantity' => 12, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/29300014/pexels-photo-29300014.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Hokkaido Milk Pudding', 'description' => 'Silky Japanese milk pudding with rich Hokkaido cream.', 'price' => 3.75, 'stock_quantity' => 19, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31987444/pexels-photo-31987444.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Dorayaki Red Bean', 'description' => 'Two fluffy pancakes filled with sweet azuki red bean paste.', 'price' => 2.25, 'stock_quantity' => 28, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31987447/pexels-photo-31987447.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Taiyaki Custard', 'description' => 'Fish-shaped waffle filled with smooth vanilla custard.', 'price' => 2.75, 'stock_quantity' => 6, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/30697934/pexels-photo-30697934.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Tokyo Banana Cake', 'description' => 'Soft banana custard sponge cakes, famous Tokyo souvenir.', 'price' => 5.50, 'stock_quantity' => 14, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/32665407/pexels-photo-32665407.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Melon Pan', 'description' => 'Japanese sweet bun with a crisp cookie crust on top.', 'price' => 2.50, 'stock_quantity' => 25, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31302307/pexels-photo-31302307.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Matcha Swiss Roll', 'description' => 'Soft matcha sponge rolled with light whipped cream.', 'price' => 4.75, 'stock_quantity' => 11, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/30700687/pexels-photo-30700687.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Pocky Dessert Tiramisu', 'description' => 'Pocky sticks coated in tiramisu-flavored chocolate.', 'price' => 2.50, 'stock_quantity' => 21, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/32042050/pexels-photo-32042050.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Meiji Yan Yan Custard', 'description' => 'Dipping biscuit sticks with creamy custard-flavored cream.', 'price' => 1.60, 'stock_quantity' => 36, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31987439/pexels-photo-31987439.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Lotte Koala Dessert Matcha', 'description' => 'Koala biscuits with matcha cream, a Japanese sweet treat.', 'price' => 2.00, 'stock_quantity' => 24, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/32042060/pexels-photo-32042060.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Sakura Mochi', 'description' => 'Pink spring mochi with a salted cherry blossom leaf wrap.', 'price' => 4.00, 'stock_quantity' => 15, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/32073542/pexels-photo-32073542.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Castella Honey Cake', 'description' => 'Fine-textured Japanese sponge cake with honey and egg.', 'price' => 5.25, 'stock_quantity' => 10, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/30700689/pexels-photo-30700689.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Mochi Donut Matcha', 'description' => 'Chewy mochi donut glazed with sweet matcha icing.', 'price' => 2.75, 'stock_quantity' => 18, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/32042055/pexels-photo-32042055.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Shiroi Koibito', 'description' => 'White chocolate Langue de Chat cookies, Hokkaido classic.', 'price' => 3.50, 'stock_quantity' => 7, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/29531034/pexels-photo-29531034.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Japanese Cotton Cheesecake', 'description' => 'Light and fluffy Japanese souffle cheesecake slice.', 'price' => 5.75, 'stock_quantity' => 13, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31371958/pexels-photo-31371958.png?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Matcha Dango', 'description' => 'Skewered sweet rice dumplings dusted with matcha powder.', 'price' => 3.25, 'stock_quantity' => 16, 'category' => 'Desserts', 'image_url' => 'https://images.pexels.com/photos/31302307/pexels-photo-31302307.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Pocari Sweat', 'description' => 'Japanese electrolyte drink to rehydrate, 500 ml bottle.', 'price' => 1.90, 'stock_quantity' => 45, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731016/pexels-photo-30731016.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Ramune Original', 'description' => 'Sparkling Japanese marble soda with classic lemon-lime taste.', 'price' => 2.10, 'stock_quantity' => 38, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/32150483/pexels-photo-32150483.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Ramune Strawberry', 'description' => 'Sparkling marble soda with sweet strawberry flavor.', 'price' => 2.10, 'stock_quantity' => 24, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/26791696/pexels-photo-26791696.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Ito En Oi Ocha', 'description' => 'Unsweetened Japanese green tea, brewed fresh, 500 ml.', 'price' => 1.80, 'stock_quantity' => 50, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/32574219/pexels-photo-32574219.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Ito En Jasmine Tea', 'description' => 'Fragrant unsweetened jasmine green tea, 500 ml.', 'price' => 1.80, 'stock_quantity' => 33, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/12752102/pexels-photo-12752102.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Suntory Boss Coffee Black', 'description' => 'Rich canned black coffee from Suntory Boss.', 'price' => 2.25, 'stock_quantity' => 29, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/32223425/pexels-photo-32223425.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Suntory Boss Coffee Milk', 'description' => 'Smooth canned coffee with a touch of creamy milk.', 'price' => 2.25, 'stock_quantity' => 7, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731009/pexels-photo-30731009.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kirin Milk Tea', 'description' => 'Creamy Japanese milk tea in a ready-to-drink bottle.', 'price' => 2.00, 'stock_quantity' => 31, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731006/pexels-photo-30731006.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Yakult', 'description' => 'Probiotic cultured milk drink, 5-bottle pack.', 'price' => 3.50, 'stock_quantity' => 18, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731013/pexels-photo-30731013.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Calpis Water', 'description' => 'Refreshing Japanese lactic acid drink, 500 ml bottle.', 'price' => 2.20, 'stock_quantity' => 27, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/26791695/pexels-photo-26791695.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Calpis Soda', 'description' => 'Sparkling Calpis lactic soda, 350 ml can.', 'price' => 2.40, 'stock_quantity' => 22, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/33438507/pexels-photo-33438507.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Matcha Latte Bottle', 'description' => 'Ready-to-drink Japanese matcha latte, sweet and creamy.', 'price' => 2.75, 'stock_quantity' => 8, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/32176013/pexels-photo-32176013.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Suntory Oolong Tea', 'description' => 'Clean-tasting unsweetened Japanese oolong tea, 500 ml.', 'price' => 1.70, 'stock_quantity' => 42, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/17559580/pexels-photo-17559580.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Life Partner Water', 'description' => 'Asahi Life Partner natural mineral water, 550 ml.', 'price' => 1.20, 'stock_quantity' => 55, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/18344221/pexels-photo-18344221.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Dydo Georgia Coffee', 'description' => 'Dydo Georgia canned coffee, rich roast flavor.', 'price' => 2.10, 'stock_quantity' => 16, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731007/pexels-photo-30731007.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Sangaria Melon Soda', 'description' => 'Bright green Japanese melon soda with fruity sweetness.', 'price' => 2.35, 'stock_quantity' => 20, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/33450360/pexels-photo-33450360.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Kagome Vegetable Juice', 'description' => 'Kagome mixed vegetable juice, 200 ml, no added salt.', 'price' => 2.60, 'stock_quantity' => 14, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/5837002/pexels-photo-5837002.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Morinaga Milk Cocoa', 'description' => 'Rich Japanese cocoa drink made with milk, 200 ml.', 'price' => 2.30, 'stock_quantity' => 19, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731012/pexels-photo-30731012.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Suntory Bikkle', 'description' => 'Yogurt-flavored lactic acid drink with bifidobacterium.', 'price' => 2.20, 'stock_quantity' => 12, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/30731020/pexels-photo-30731020.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
+            ['name' => 'Pokka Sapporo Lemon Tea', 'description' => 'Japanese black tea with refreshing lemon, 500 ml.', 'price' => 1.85, 'stock_quantity' => 26, 'category' => 'Beverages', 'image_url' => 'https://images.pexels.com/photos/24023677/pexels-photo-24023677.jpeg?auto=compress&cs=tinysrgb&w=600&h=600&fit=crop'],
         ];
 
         foreach ($products as $item) {
-            Product::updateOrCreate(
-                ['name' => $item['name']],
-                [
-                    'creator_id' => $creator->id,
-                    'description' => $item['description'],
-                    'price' => $item['price'],
-                    'stock_quantity' => $item['stock_quantity'],
-                    'category_id' => $categoryMap[$item['category']]->id,
-                    'image_url' => $item['image_url'],
-                ]
-            );
+            $product = Product::withTrashed()->firstOrNew(['name' => $item['name']]);
+
+            $product->creator_id = $creator->id;
+            $product->description = $item['description'];
+            $product->price = $item['price'];
+            $product->stock_quantity = $item['stock_quantity'];
+            $product->category_id = $categoryMap[$item['category']]->id;
+            $product->image_url = $item['image_url'];
+            $product->deleted_at = null;
+            $product->save();
         }
     }
 }
