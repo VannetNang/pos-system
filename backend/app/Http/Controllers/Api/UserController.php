@@ -79,13 +79,14 @@ class UserController extends Controller
     // Staff management (admin only: enforced by the `admin` middleware)
     // ---------------------------------------------------------------
 
-    /** GET /users?role=staff|admin|all&is_active=&search=&per_page= */
+    /** GET /users?role=staff|admin|all&is_active=&search=&sort=orders|revenue&per_page= */
     public function index(Request $request): JsonResponse
     {
         $request->validate([
             'role' => ['nullable', 'in:staff,admin,all'],
             'is_active' => ['nullable', 'boolean'],
             'search' => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', 'in:orders,revenue'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ]);
 
@@ -100,7 +101,9 @@ class UserController extends Controller
             })
             ->withCount(['orders as completed_orders_count' => fn ($q) => $q->where('status', 'completed')])
             ->withSum(['orders as completed_revenue' => fn ($q) => $q->where('status', 'completed')], 'total_price')
-            ->latest('id')
+            ->when($request->input('sort') === 'orders', fn ($q) => $q->orderByDesc('completed_orders_count')->orderByDesc('id'))
+            ->when($request->input('sort') === 'revenue', fn ($q) => $q->orderByDesc('completed_revenue')->orderByDesc('id'))
+            ->when(! $request->filled('sort'), fn ($q) => $q->latest('id'))
             ->paginate($request->integer('per_page', 20));
 
         return $this->ok([
