@@ -1,5 +1,7 @@
 import { formatDateTime, formatKhr, formatOrderNumber, formatUsd } from "@/lib/format";
+import { DEFAULT_PUBLIC_SETTINGS } from "@/lib/query/settings";
 import type { Order } from "@/types/order";
+import type { PublicSettings } from "@/types/settings";
 
 const WIDTH = 42; // characters on an 80 mm thermal roll
 
@@ -16,11 +18,18 @@ function row(left: string, right: string): string {
 }
 
 /** Plain-text receipt (monospace, 42 columns): for copy/paste, .txt download and quick testing without a printer. */
-export function receiptToText(order: Order): string {
+export function receiptToText(
+  order: Order,
+  settings: PublicSettings = DEFAULT_PUBLIC_SETTINGS,
+): string {
   const rule = "-".repeat(WIDTH);
+  const header = [center(settings.store_name)];
+
+  if (settings.store_address) header.push(center(settings.store_address));
+  if (settings.store_phone) header.push(center(settings.store_phone));
+
   const lines: string[] = [
-    center("POS SYSTEM"),
-    center("Thank you for your purchase"),
+    ...header,
     rule,
     row("Order", formatOrderNumber(order.id)),
     row("Cashier", order.cashier?.name ?? "-"),
@@ -50,6 +59,10 @@ export function receiptToText(order: Order): string {
   }
 
   lines.push(rule, center("*** Paid ***"));
+
+  if (settings.receipt_footer) {
+    lines.push("", center(settings.receipt_footer));
+  }
 
   return lines.join("\n") + "\n";
 }

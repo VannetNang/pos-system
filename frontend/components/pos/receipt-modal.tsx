@@ -17,10 +17,12 @@ import {
 import { errorMessage } from "@/lib/api/errors";
 import { formatDateTime, formatKhr, formatOrderNumber, formatUsd } from "@/lib/format";
 import { orderQueryOptions } from "@/lib/query/orders";
+import { DEFAULT_PUBLIC_SETTINGS, publicSettingsQueryOptions } from "@/lib/query/settings";
 import { receiptFileName, receiptToText } from "@/lib/receipt-text";
 import { useReceiptFormat, type ReceiptFormat } from "@/lib/ui-prefs";
 import { cn } from "@/lib/utils";
 import type { Order } from "@/types/order";
+import type { PublicSettings } from "@/types/settings";
 
 function Line({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -32,14 +34,21 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 }
 
 /** The receipt itself. Rendered twice: in the dialog, and in a print-only copy. */
-function ReceiptBody({ order }: { order: Order }) {
+function ReceiptBody({
+  order,
+  settings = DEFAULT_PUBLIC_SETTINGS,
+}: {
+  order: Order;
+  settings?: PublicSettings;
+}) {
   const items = order.items ?? [];
 
   return (
     <div className="receipt-root space-y-3 font-mono text-[13px] leading-snug tabular-nums text-slate-900">
       <div className="receipt-block text-center">
-        <p className="receipt-strong text-base font-bold">POS SYSTEM</p>
-        <p>Thank you for your purchase</p>
+        <p className="receipt-strong text-base font-bold">{settings.store_name}</p>
+        {settings.store_address ? <p>{settings.store_address}</p> : null}
+        {settings.store_phone ? <p>{settings.store_phone}</p> : null}
       </div>
 
       <div className="receipt-block space-y-0.5 border-y border-dashed border-slate-400 py-2">
@@ -78,6 +87,11 @@ function ReceiptBody({ order }: { order: Order }) {
       ) : null}
 
       <p className="text-center text-xs">*** Paid ***</p>
+      {settings.receipt_footer ? (
+        <p className="receipt-block border-t border-dashed border-slate-400 pt-2 text-center text-xs">
+          {settings.receipt_footer}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -125,13 +139,15 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
     ...orderQueryOptions(order?.id ?? 0),
     enabled: needsFetch,
   });
+  const settingsQuery = useQuery(publicSettingsQueryOptions());
+  const receiptSettings = settingsQuery.data ?? DEFAULT_PUBLIC_SETTINGS;
 
   const resolved: Order | null = needsFetch ? (full.data ?? null) : order;
 
   async function copySummary() {
     if (!resolved) return;
 
-    if (await copyText(receiptToText(resolved))) {
+    if (await copyText(receiptToText(resolved, receiptSettings))) {
       setCopied(true);
       toast.success("Receipt summary copied.");
       setTimeout(() => setCopied(false), 2000);
@@ -143,7 +159,7 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
   function downloadSummary() {
     if (!resolved) return;
 
-    const url = URL.createObjectURL(new Blob([receiptToText(resolved)], { type: "text/plain;charset=utf-8" }));
+    const url = URL.createObjectURL(new Blob([receiptToText(resolved, receiptSettings)], { type: "text/plain;charset=utf-8" }));
     const link = document.createElement("a");
 
     link.href = url;
@@ -165,15 +181,16 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
 
         {resolved ? (
           <div className="mx-auto w-full max-w-[22rem] rounded-lg border-2 border-slate-200 bg-white p-4">
-            <ReceiptBody order={resolved} />
+            <ReceiptBody order={resolved} settings={receiptSettings} />
           </div>
         ) : full.isError ? (
           <p role="alert" className="rounded-lg bg-red-50 p-4 text-sm text-red-900">
             {errorMessage(full.error, "Could not load the receipt.")}
           </p>
         ) : (
-          <div className="flex justify-center p-8">
-            <Loader2 className="size-6 animate-spin text-slate-500" aria-label="Loading receipt" />
+          <div className="flex flex-col items-center gap-2 p-8 text-sm text-slate-600">
+            <Loader2 className="size-6 animate-spin text-[#0096c7]" aria-label="Loading receipt" />
+            Loading receipt...
           </div>
         )}
 
@@ -247,7 +264,7 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
                   ? "@page { size: 80mm 297mm; margin: 0; }"
                   : "@page { size: A4; margin: 15mm; }"}
               </style>
-              <ReceiptBody order={resolved} />
+              <ReceiptBody order={resolved} settings={receiptSettings} />
             </div>,
             document.body,
           )
