@@ -24,12 +24,12 @@ export interface Totals {
  * Preview totals computed in integer cents (no floating point drift).
  * Matches the backend OrderCalculationService; the quote endpoint confirms it.
  */
-export function previewTotals(lines: PricedLine[]): Totals {
+export function previewTotals(lines: PricedLine[], taxRatePercent: number = TAX_RATE_PERCENT): Totals {
   const subCents = lines.reduce(
     (sum, line) => sum + toCents(line.price) * line.quantity,
     0,
   );
-  const taxCents = Math.round((subCents * TAX_RATE_PERCENT) / 100);
+  const taxCents = Math.round((subCents * taxRatePercent) / 100);
 
   return {
     subTotal: fromCents(subCents),

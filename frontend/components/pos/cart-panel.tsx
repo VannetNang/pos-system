@@ -1,16 +1,21 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
+  Archive,
   Banknote,
   ImageOff,
   Minus,
+  Pause,
   Plus,
   QrCode,
+  RotateCcw,
   ShoppingCart,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -20,9 +25,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { formatUsd } from "@/lib/format";
+import { formatKhr, formatUsd } from "@/lib/format";
+import { DEFAULT_PUBLIC_SETTINGS, publicSettingsQueryOptions } from "@/lib/query/settings";
 import { cn } from "@/lib/utils";
 import { selectItemCount, selectTotals, useCartStore } from "@/stores/cart-store";
+import { useHeldOrdersStore, type HeldOrder } from "@/stores/held-orders-store";
 
 interface CartPanelProps {
   onPayCash: () => void;
@@ -43,12 +50,20 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
   const decrement = useCartStore((state) => state.decrement);
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
+  const setLines = useCartStore((state) => state.setLines);
   const dismissShortages = useCartStore((state) => state.dismissShortages);
   const lastTouched = useCartStore((state) => state.lastTouched);
+  const heldOrders = useHeldOrdersStore((state) => state.held);
+  const holdOrder = useHeldOrdersStore((state) => state.hold);
+  const discardHeld = useHeldOrdersStore((state) => state.discard);
 
   const [pending, setPending] = useState<PendingAction>(null);
+  const [heldOpen, setHeldOpen] = useState(false);
 
-  const totals = useMemo(() => selectTotals(lines), [lines]);
+  const settings = useQuery(publicSettingsQueryOptions());
+  const taxRate = settings.data?.tax_rate_percent ?? DEFAULT_PUBLIC_SETTINGS.tax_rate_percent;
+  const exchangeRate = settings.data?.exchange_rate_khr ?? DEFAULT_PUBLIC_SETTINGS.exchange_rate_khr;
+  const totals = useMemo(() => selectTotals(lines, taxRate), [lines, taxRate]);
   const isEmpty = lines.length === 0;
   const shortageList = Object.values(shortages);
 
@@ -60,6 +75,20 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
     else clear();
 
     setPending(null);
+  }
+
+  function parkCurrentOrder() {
+    if (lines.length === 0) return;
+    holdOrder(lines);
+    clear();
+    toast.success("Order held. Start the next customer.");
+  }
+
+  function resumeHeld(order: HeldOrder) {
+    setLines(order.lines);
+    useHeldOrdersStore.getState().remove(order.id);
+    setHeldOpen(false);
+    toast.success("Held order resumed.");
   }
 
   const dialogTitle =
@@ -89,15 +118,39 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
           </span>
         </h2>
 
-        {!isEmpty ? (
+        <div className="flex shrink-0 items-center gap-1">
+          {!isEmpty ? (
+            <button
+              type="button"
+              onClick={parkCurrentOrder}
+              title="Hold this order"
+              className="flex items-center gap-1 rounded-lg bg-[#0d253f] px-2 py-1.5 text-[11px] font-bold text-white transition-colors hover:bg-[#16385c]"
+            >
+              <Pause className="size-3.5" aria-hidden /> Hold
+            </button>
+          ) : null}
+
           <button
             type="button"
-            onClick={() => setPending({ type: "clear" })}
-            className="flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold text-pos-danger transition-colors hover:bg-pos-danger/10"
+            onClick={() => setHeldOpen(true)}
+            title="View held orders"
+            className="flex items-center gap-1 rounded-lg border border-[#0d253f]/15 bg-white px-2 py-1.5 text-[11px] font-bold text-[#0d253f] transition-colors hover:border-[#0096c7] hover:bg-[#4cc9f0]/15"
           >
-            <Trash2 className="size-4" aria-hidden /> Clear All
+            <Archive className="size-3.5 text-[#0096c7]" aria-hidden /> Held ({heldOrders.length})
           </button>
-        ) : null}
+
+          {!isEmpty ? (
+            <button
+              type="button"
+              onClick={() => setPending({ type: "clear" })}
+              aria-label="Clear all items"
+              title="Clear all items"
+              className="flex shrink-0 items-center justify-center rounded-lg p-1.5 text-pos-danger transition-colors hover:bg-pos-danger/10"
+            >
+              <Trash2 className="size-4" aria-hidden />
+            </button>
+          ) : null}
+        </div>
       </div>
 
       {shortageList.length > 0 ? (
@@ -251,12 +304,17 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
             <dd className="text-pos-ink">{formatUsd(totals.subTotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt>Tax</dt>
+            <dt>Tax ({taxRate}%)</dt>
             <dd className="text-pos-ink">{formatUsd(totals.tax)}</dd>
           </div>
           <div className="flex items-baseline justify-between border-t border-pos-line pt-2 text-xl font-bold">
             <dt className="text-pos-ink">Total</dt>
             <dd className="tabular-nums text-pos-secondary">{formatUsd(totals.total)}</dd>
+          </div>
+          <div className="flex justify-end">
+            <dd className="text-xs font-semibold tabular-nums text-slate-500">
+              {formatKhr(totals.total * exchangeRate)}
+            </dd>
           </div>
         </dl>
 
@@ -282,6 +340,65 @@ export function CartPanel({ onPayCash, onPayQr }: CartPanelProps) {
           Final price is confirmed by the server at checkout.
         </p>
       </div>
+
+      <Dialog open={heldOpen} onOpenChange={(open) => (open ? setHeldOpen(true) : setHeldOpen(false))}>
+        <DialogContent className="border-pos-line bg-pos-surface text-pos-ink sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-pos-ink">Held Orders ({heldOrders.length})</DialogTitle>
+            <DialogDescription className="text-pos-muted">
+              Parked carts stay on this terminal until you resume or discard them.
+            </DialogDescription>
+          </DialogHeader>
+
+          {heldOrders.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-pos-line p-6 text-center text-sm text-pos-muted">
+              No held orders. Use Hold to park the current cart.
+            </p>
+          ) : (
+            <ul className="max-h-80 space-y-2 overflow-y-auto">
+              {heldOrders.map((order) => {
+                const orderTotal = order.lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
+
+                return (
+                  <li
+                    key={order.id}
+                    className="rounded-xl border border-pos-line bg-pos-canvas/60 p-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold text-pos-ink">{order.label}</p>
+                        <p className="truncate text-xs text-pos-muted">
+                          {order.lines.map((line) => `${line.quantity}× ${line.name}`).join(", ")}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-pos-ink">
+                        {formatUsd(orderTotal)}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex gap-2">
+                      <Button
+                        type="button"
+                        onClick={() => resumeHeld(order)}
+                        className="h-9 flex-1 bg-pos-secondary text-xs font-bold text-white hover:bg-[#007ea8]"
+                      >
+                        <RotateCcw className="size-3.5" aria-hidden /> Resume
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => discardHeld(order.id)}
+                        className="h-9 border-pos-line text-xs font-semibold text-pos-danger hover:bg-pos-danger/10"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden /> Discard
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={pending !== null} onOpenChange={(open) => (open ? null : setPending(null))}>
         <DialogContent className="border-pos-line bg-pos-surface text-pos-ink sm:max-w-sm">
