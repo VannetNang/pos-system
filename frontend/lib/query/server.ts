@@ -10,6 +10,7 @@ import {
 } from "@/lib/query/catalog";
 import { rangeForDays } from "@/lib/dates";
 import {
+  insightsQueryOptions,
   lowStockQueryOptions,
   salesSeriesQueryOptions,
   summaryQueryOptions,
@@ -17,9 +18,10 @@ import {
   topProductsQueryOptions,
   topStaffQueryOptions,
 } from "@/lib/query/admin";
-import { dailySummaryQueryOptions } from "@/lib/query/orders";
+import { dailySummaryQueryOptions, recentOrdersQueryOptions } from "@/lib/query/orders";
 import type {
   AnalyticsSummary,
+  DashboardInsights,
   LowStockData,
   SalesSeries,
   TopCategory,
@@ -27,7 +29,7 @@ import type {
   TopStaffMember,
 } from "@/types/admin";
 import type { CategoriesData } from "@/types/category";
-import type { DailySummary } from "@/types/order";
+import type { DailySummary, OrdersPage } from "@/types/order";
 import type { ProductsPage } from "@/types/product";
 
 /** One QueryClient per request, shared by every Server Component in the tree. */
@@ -119,6 +121,20 @@ export async function prefetchAdminDashboard(): Promise<void> {
       queryFn: async () =>
         (await apiFetch<LowStockData>("admin/analytics/low-stock", { query: { limit: 10 } }))
           .products,
+    }),
+    client.prefetchQuery({
+      queryKey: insightsQueryOptions("day").queryKey,
+      queryFn: () =>
+        apiFetch<DashboardInsights>("admin/analytics/insights", { query: { period: "day" } }),
+    }),
+    client.prefetchQuery({
+      queryKey: recentOrdersQueryOptions().queryKey,
+      queryFn: async () =>
+        (
+          await apiFetch<OrdersPage>("orders", {
+            query: { status: "completed", page: 1, per_page: 5 },
+          })
+        ).orders,
     }),
   ]);
 }

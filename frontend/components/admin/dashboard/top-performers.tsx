@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ImageOff } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Card, ErrorBox, SegmentedTabs } from "@/components/admin/common";
 import { formatUsd } from "@/lib/format";
 import {
@@ -23,11 +24,19 @@ function Empty() {
   return <p className="py-6 text-center text-sm text-slate-600">No sales in this period yet.</p>;
 }
 
-function Skeleton() {
+function ListSkeleton({ withImage = false }: { withImage?: boolean }) {
   return (
-    <div className="space-y-2">
+    <div className="divide-y divide-slate-200" aria-busy="true" aria-label="Loading">
       {Array.from({ length: 3 }).map((_, index) => (
-        <div key={index} className="h-12 animate-pulse rounded-lg bg-slate-100" />
+        <div key={index} className="flex items-center gap-3 py-2.5">
+          <Skeleton className="size-7 shrink-0 rounded-full" />
+          {withImage ? <Skeleton className="size-10 shrink-0 rounded-lg" /> : null}
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <Skeleton className="h-4 w-3/4" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+          <Skeleton className="h-4 w-14 shrink-0" />
+        </div>
       ))}
     </div>
   );
@@ -35,7 +44,7 @@ function Skeleton() {
 
 function Rank({ n }: { n: number }) {
   return (
-    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
+    <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#0d253f] text-xs font-bold text-white">
       {n}
     </span>
   );
@@ -49,7 +58,7 @@ function TopProducts({ period }: { period: TopPeriod }) {
       {query.isError ? (
         <ErrorBox error={query.error} onRetry={() => void query.refetch()} />
       ) : query.isPending ? (
-        <Skeleton />
+        <ListSkeleton withImage />
       ) : query.data.length === 0 ? (
         <Empty />
       ) : (
@@ -86,7 +95,7 @@ function TopCategories({ period }: { period: TopPeriod }) {
       {query.isError ? (
         <ErrorBox error={query.error} onRetry={() => void query.refetch()} />
       ) : query.isPending ? (
-        <Skeleton />
+        <ListSkeleton />
       ) : query.data.length === 0 ? (
         <Empty />
       ) : (
@@ -117,7 +126,7 @@ function TopStaff({ period }: { period: TopPeriod }) {
       {query.isError ? (
         <ErrorBox error={query.error} onRetry={() => void query.refetch()} />
       ) : query.isPending ? (
-        <Skeleton />
+        <ListSkeleton />
       ) : query.data.length === 0 ? (
         <Empty />
       ) : (
@@ -145,7 +154,7 @@ export function TopPerformers() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold text-slate-900">Top performers</h2>
+        <h2 className="text-lg font-bold text-[#0d253f]">Top performers</h2>
         <SegmentedTabs label="Top performers period" value={period} onChange={setPeriod} options={PERIODS} />
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
