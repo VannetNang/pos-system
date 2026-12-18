@@ -226,7 +226,7 @@ export function ProductFormDialog({ product, onClose }: ProductFormDialogProps) 
             <Textarea
               id="product-description"
               rows={3}
-              className="border-2 border-slate-300 bg-white text-base"
+              className="border-2 border-slate-300 bg-white text-base focus-visible:border-[#0096c7] focus-visible:ring-2 focus-visible:ring-[#4cc9f0]/40"
               {...register("description")}
             />
             <FieldError message={errors.description?.message} />
@@ -290,7 +290,7 @@ export function ProductFormDialog({ product, onClose }: ProductFormDialogProps) 
             <Button
               type="submit"
               disabled={save.isPending}
-              className="h-11 bg-slate-900 px-6 font-semibold text-white hover:bg-slate-800"
+              className="h-11 bg-[#0d253f] px-6 font-semibold text-white hover:bg-[#16385c]"
             >
               {save.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               {save.isPending ? "Saving..." : isEdit ? "Save changes" : "Create product"}

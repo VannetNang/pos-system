@@ -68,7 +68,7 @@ export function ResetPasswordDialog({ user, onClose }: { user: User; onClose: ()
 
         <div
           role="note"
-          className="flex gap-2 rounded-xl border-2 border-amber-500 bg-amber-50 p-3 text-sm text-amber-950"
+          className="flex gap-2 rounded-xl border-2 border-[#ffd166] bg-[#ffd166]/20 p-3 text-sm text-[#3d2c00]"
         >
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
           This signs them out on every device. They must use the new password to log back in.
@@ -117,7 +117,7 @@ export function ResetPasswordDialog({ user, onClose }: { user: User; onClose: ()
             <Button
               type="submit"
               disabled={reset.isPending}
-              className="h-11 bg-slate-900 px-6 font-semibold text-white hover:bg-slate-800"
+              className="h-11 bg-[#0d253f] px-6 font-semibold text-white hover:bg-[#16385c]"
             >
               {reset.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               {reset.isPending ? "Saving..." : "Reset password"}

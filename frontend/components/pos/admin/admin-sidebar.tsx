@@ -1,3 +1,5 @@
+"use client";
+
 import UserFooter from "@/components/shared/sidebar-footer";
 import {
   Sidebar,
@@ -11,57 +13,80 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "@/components/ui/sidebar";
-import { Package, LayoutDashboard, Users, ClipboardList } from "lucide-react";
+import { Package, LayoutDashboard, Users, ClipboardList, Clock, Tags, Settings } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 import type { SessionUser } from "@/types/user";
 
 const AdminSidebar = ({ user }: { user: SessionUser }) => {
+  const pathname = usePathname();
+
   const items = [
     {
       title: "Dashboard",
       icon: LayoutDashboard,
       url: "/admin",
-      color: "text-blue-500",
+      color: "text-[#4cc9f0]",
+      exact: true,
     },
     {
       title: "Orders",
       icon: ClipboardList,
       url: "/admin/orders",
-      color: "text-violet-600",
+      color: "text-[#4cc9f0]",
+      exact: false,
+    },
+    {
+      title: "Shifts",
+      icon: Clock,
+      url: "/admin/shifts",
+      color: "text-[#4cc9f0]",
+      exact: false,
     },
     {
       title: "Staff",
       icon: Users,
       url: "/admin/staff",
-      color: "text-orange-500",
+      color: "text-[#4cc9f0]",
+      exact: false,
     },
     {
       title: "Products",
       icon: Package,
       url: "/admin/products",
-      color: "text-emerald-500",
+      color: "text-[#4cc9f0]",
+      exact: false,
+    },
+    {
+      title: "Categories",
+      icon: Tags,
+      url: "/admin/categories",
+      color: "text-[#4cc9f0]",
+      exact: false,
+    },
+    {
+      title: "Settings",
+      icon: Settings,
+      url: "/admin/settings",
+      color: "text-[#4cc9f0]",
+      exact: false,
     },
   ];
 
   return (
-    <Sidebar className="border-r border-border/50 shadow-sm">
-      {/* Header with better Branding */}
+    <Sidebar className="border-r border-[#1e4468] shadow-sm">
+      {/* Header with branding */}
       <SidebarHeader className="py-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton
-              size="lg"
-              asChild
-              className="hover:bg-transparent"
-            >
+            <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
               <Link href="/admin" className="flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/favicon.svg" alt="VoKi Mini Mart 24/7 logo" className="size-10" />
                 <div className="flex flex-col">
-                  <span className="font-bold tracking-tight text-foreground">
-                                        VoKi Mini Mart 24/7
-                  </span>
-                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground font-medium">
+                  <span className="font-bold tracking-tight text-[#f8f9fa]">VoKi Mini Mart 24/7</span>
+                  <span className="text-[10px] font-medium uppercase tracking-widest text-[#cbd5e1]">
                     Administrator
                   </span>
                 </div>
@@ -71,41 +96,46 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
         </SidebarMenu>
       </SidebarHeader>
 
-      <SidebarSeparator className="mx-2 opacity-50" />
+      <SidebarSeparator className="mx-2 border-[#1e4468] opacity-70" />
 
-      {/* Main Content */}
+      {/* Main menu */}
       <SidebarContent className="px-2">
         <SidebarGroup>
-          <SidebarGroupLabel className="px-2 pb-2 text-[11px] uppercase tracking-wider font-semibold text-muted-foreground/70">
+          <SidebarGroupLabel className="px-2 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#cbd5e1]/80">
             Main Menu
           </SidebarGroupLabel>
           <SidebarMenu className="gap-1">
-            {items.map((item) => (
-              <SidebarMenuItem key={item.title}>
-                <SidebarMenuButton
-                  asChild
-                  tooltip={item.title}
-                  className="h-[68px] rounded-xl transition-all duration-200 hover:bg-accent hover:text-accent-foreground active:scale-[0.98]"
-                >
-                  <Link
-                    href={item.url}
-                    className="flex items-center gap-4 px-3"
+            {items.map((item) => {
+              const active = item.exact ? pathname === item.url : pathname.startsWith(item.url);
+
+              return (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton
+                    asChild
+                    tooltip={item.title}
+                    className={cn(
+                      "h-[68px] rounded-xl transition-all duration-200 active:scale-[0.98]",
+                      active
+                        ? "bg-[#4cc9f0] text-[#0d253f] hover:bg-[#4cc9f0] hover:text-[#0d253f]"
+                        : "text-[#f8f9fa] hover:bg-[#16385c] hover:text-[#f8f9fa]",
+                    )}
                   >
-                    <item.icon className={`size-6 shrink-0 ${item.color}`} />
-                    <span className="font-medium text-[15px]">
-                      {item.title}
-                    </span>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            ))}
+                    <Link href={item.url} className="flex items-center gap-4 px-3">
+                      <item.icon
+                        className={cn("size-6 shrink-0", active ? "text-[#0d253f]" : item.color)}
+                      />
+                      <span className="font-medium text-[15px]">{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              );
+            })}
           </SidebarMenu>
         </SidebarGroup>
-
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="p-4 border-t border-border/40">
+      <SidebarFooter className="border-t border-[#1e4468] p-4">
         <UserFooter user={user} />
       </SidebarFooter>
     </Sidebar>

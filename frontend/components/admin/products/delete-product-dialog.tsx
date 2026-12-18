@@ -35,7 +35,7 @@ export function DeleteProductDialog({ product, onClose }: { product: Product; on
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Trash2 className="size-5 text-red-700" aria-hidden /> Delete {product.name}?
+            <Trash2 className="size-5 text-[#d90429]" aria-hidden /> Delete {product.name}?
           </DialogTitle>
           <DialogDescription className="space-y-2 text-slate-700">
             <span className="block">
@@ -60,7 +60,7 @@ export function DeleteProductDialog({ product, onClose }: { product: Product; on
             type="button"
             disabled={remove.isPending}
             onClick={() => remove.mutate()}
-            className="h-11 bg-red-700 font-semibold text-white hover:bg-red-800"
+            className="h-11 bg-[#d90429] font-semibold text-white hover:bg-[#b50323]"
           >
             {remove.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
             {remove.isPending ? "Deleting..." : "Delete product"}

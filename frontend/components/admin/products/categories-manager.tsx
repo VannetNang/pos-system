@@ -8,6 +8,7 @@ import { Check, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ErrorBox, FieldError, inputClass } from "@/components/admin/common";
+import { ErrorBox, FieldError, dangerButton, inputClass, primaryButton } from "@/components/admin/common";
 import { api } from "@/lib/api/client";
 import { ApiError, errorMessage } from "@/lib/api/errors";
 import { categoriesQueryOptions } from "@/lib/query/catalog";
@@ -62,7 +63,7 @@ function AddCategory() {
           aria-invalid={!!errors.name}
           {...register("name")}
         />
-        <Button type="submit" disabled={create.isPending} className="h-11 bg-slate-900 text-white hover:bg-slate-800">
+        <Button type="submit" disabled={create.isPending} className={primaryButton}>
           {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Plus className="size-4" aria-hidden />}
           Add
         </Button>
@@ -127,7 +128,7 @@ function CategoryRow({ category }: { category: Category }) {
               aria-invalid={!!errors.name}
               {...register("name")}
             />
-            <Button type="submit" disabled={update.isPending} aria-label="Save name" className="h-11 bg-slate-900 text-white">
+            <Button type="submit" disabled={update.isPending} aria-label="Save name" className={primaryButton}>
               {update.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />}
             </Button>
             <Button
@@ -164,7 +165,7 @@ function CategoryRow({ category }: { category: Category }) {
             type="button"
             disabled={remove.isPending}
             onClick={() => remove.mutate()}
-            className="h-10 bg-red-700 text-white hover:bg-red-800"
+            className={dangerButton}
           >
             {remove.isPending ? "Deleting..." : "Delete"}
           </Button>
@@ -193,7 +194,7 @@ function CategoryRow({ category }: { category: Category }) {
             variant="outline"
             aria-label={`Delete ${category.name}`}
             onClick={() => setConfirmingDelete(true)}
-            className="h-10 border-2 border-slate-300 text-red-700"
+            className="h-10 border-2 border-slate-300 text-[#d90429] hover:bg-[#d90429]/10"
           >
             <Trash2 className="size-4" aria-hidden />
           </Button>
@@ -219,7 +220,18 @@ export function CategoriesManager({ onClose }: { onClose: () => void }) {
         {categories.isError ? (
           <ErrorBox error={categories.error} onRetry={() => void categories.refetch()} />
         ) : categories.isPending ? (
-          <div className="h-20 animate-pulse rounded-lg bg-slate-100" />
+          <div className="divide-y divide-slate-200" aria-busy="true" aria-label="Loading categories">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <div key={index} className="flex items-center gap-3 py-2.5">
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <Skeleton className="h-10 w-10 rounded-lg" />
+                <Skeleton className="h-10 w-10 rounded-lg" />
+              </div>
+            ))}
+          </div>
         ) : categories.data.length === 0 ? (
           <p className="py-6 text-center text-sm text-slate-600">No categories yet.</p>
         ) : (

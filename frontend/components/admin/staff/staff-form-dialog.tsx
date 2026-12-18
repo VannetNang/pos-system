@@ -180,7 +180,7 @@ export function CreateStaffDialog({ onClose }: { onClose: () => void }) {
             <Button
               type="submit"
               disabled={create.isPending}
-              className="h-11 bg-slate-900 px-6 font-semibold text-white hover:bg-slate-800"
+              className="h-11 bg-[#0d253f] px-6 font-semibold text-white hover:bg-[#16385c]"
             >
               {create.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               {create.isPending ? "Creating..." : "Create account"}
@@ -301,7 +301,7 @@ export function EditStaffDialog({
             <input
               type="checkbox"
               disabled={isSelf}
-              className="size-6 accent-slate-900"
+              className="size-6 accent-[#0d253f]"
               {...register("is_active")}
             />
           </label>
@@ -319,7 +319,7 @@ export function EditStaffDialog({
             <Button
               type="submit"
               disabled={update.isPending}
-              className="h-11 bg-slate-900 px-6 font-semibold text-white hover:bg-slate-800"
+              className="h-11 bg-[#0d253f] px-6 font-semibold text-white hover:bg-[#16385c]"
             >
               {update.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               {update.isPending ? "Saving..." : "Save changes"}
