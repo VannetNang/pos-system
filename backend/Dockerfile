@@ -98,6 +98,8 @@ EXPOSE 10000
 # -------------------------
 # Start Laravel Octane with Swoole
 # -------------------------
-CMD php artisan migrate --force && \
-    php artisan db:seed --force && \
-    php artisan octane:start --server=swoole --host=0.0.0.0 --port=10000
+CMD sh -c "php artisan migrate --force && \
+    php artisan config:cache && \
+    php artisan route:cache && \
+    php artisan view:cache && \
+    php artisan octane:start --server=swoole --host=0.0.0.0 --port=${PORT:-10000}"
