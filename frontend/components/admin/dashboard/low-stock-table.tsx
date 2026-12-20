@@ -7,6 +7,7 @@ import { PackagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Card, ErrorBox, FieldError, inputClass } from "@/components/admin/common";
+import { Card, ErrorBox, FieldError, accentButton, inputClass } from "@/components/admin/common";
 import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { lowStockQueryOptions } from "@/lib/query/admin";
@@ -91,7 +92,7 @@ function RestockDialog({ product, onClose }: { product: Product; onClose: () => 
             type="button"
             disabled={restock.isPending}
             onClick={submit}
-            className="h-11 bg-slate-900 text-white hover:bg-slate-800"
+            className={accentButton}
           >
             {restock.isPending ? "Saving..." : "Restock"}
           </Button>
@@ -109,7 +110,7 @@ export function LowStockTable() {
     <Card
       title="Low stock alerts"
       action={
-        <Link href="/admin/products?low_stock=1" className="text-sm font-semibold text-slate-900 underline">
+        <Link href="/admin/products?low_stock=1" className="text-sm font-semibold text-[#0096c7] underline">
           View all in Products
         </Link>
       }
@@ -117,7 +118,16 @@ export function LowStockTable() {
       {query.isError ? (
         <ErrorBox error={query.error} onRetry={() => void query.refetch()} />
       ) : query.isPending ? (
-        <div className="h-24 animate-pulse rounded-lg bg-slate-100" />
+        <div className="space-y-3" aria-busy="true" aria-label="Loading low stock products">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div key={index} className="flex items-center gap-4">
+              <Skeleton className="h-4 flex-1" />
+              <Skeleton className="h-4 w-24 shrink-0" />
+              <Skeleton className="h-5 w-20 shrink-0 rounded-md" />
+              <Skeleton className="h-10 w-24 shrink-0 rounded-lg" />
+            </div>
+          ))}
+        </div>
       ) : query.data.length === 0 ? (
         <p className="py-6 text-center text-sm text-slate-600">All products are well stocked.</p>
       ) : (
@@ -142,7 +152,7 @@ export function LowStockTable() {
                     <span
                       className={cn(
                         "rounded-md px-2 py-0.5 text-xs font-bold tabular-nums",
-                        product.stock_quantity === 0 ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-900",
+                        product.stock_quantity === 0 ? "bg-[#d90429]/15 text-[#a3001f]" : "bg-[#ffd166] text-[#3d2c00]",
                       )}
                     >
                       {product.stock_quantity === 0 ? "Out of stock" : `${product.stock_quantity} left`}

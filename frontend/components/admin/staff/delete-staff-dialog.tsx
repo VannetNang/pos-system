@@ -64,9 +64,9 @@ export function DeleteStaffDialog({ user, onClose }: { user: User; onClose: () =
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
             {hasOrders ? (
-              <UserX className="size-5 text-amber-700" aria-hidden />
+              <UserX className="size-5 text-[#8a6d00]" aria-hidden />
             ) : (
-              <Trash2 className="size-5 text-red-700" aria-hidden />
+              <Trash2 className="size-5 text-[#d90429]" aria-hidden />
             )}
             {hasOrders ? "Cannot delete: has sales" : `Delete ${user.name}?`}
           </DialogTitle>
@@ -92,7 +92,7 @@ export function DeleteStaffDialog({ user, onClose }: { user: User; onClose: () =
               type="button"
               disabled={busy}
               onClick={() => deactivate.mutate()}
-              className="h-11 bg-slate-900 font-semibold text-white hover:bg-slate-800"
+              className="h-11 bg-[#0d253f] font-semibold text-white hover:bg-[#16385c]"
             >
               {deactivate.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               Deactivate instead
@@ -102,7 +102,7 @@ export function DeleteStaffDialog({ user, onClose }: { user: User; onClose: () =
               type="button"
               disabled={busy}
               onClick={() => remove.mutate()}
-              className="h-11 bg-red-700 font-semibold text-white hover:bg-red-800"
+              className="h-11 bg-[#d90429] font-semibold text-white hover:bg-[#b50323]"
             >
               {remove.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
               {remove.isPending ? "Deleting..." : "Delete account"}

@@ -6,7 +6,7 @@ import { deleteSession, getSession } from "@/lib/session";
 export const dynamic = "force-dynamic";
 
 /** Only these Laravel resources are reachable from the browser. */
-const ALLOWED_ROOTS = new Set(["products", "categories", "orders", "users", "admin"]);
+const ALLOWED_ROOTS = new Set(["products", "categories", "orders", "users", "admin", "settings", "shifts"]);
 
 type Context = { params: Promise<{ path: string[] }> };
 

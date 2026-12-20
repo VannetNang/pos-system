@@ -17,6 +17,8 @@ class Product extends Model
 
     protected $fillable = [
         'name',
+        'barcode',
+        'sku',
         'description',
         'price',
         'image_url',
@@ -64,6 +66,8 @@ class Product extends Model
 
         return $query->where(function (Builder $q) use ($like) {
             $q->where('name', 'like', $like)
+                ->orWhere('barcode', 'like', $like)
+                ->orWhere('sku', 'like', $like)
                 ->orWhere('description', 'like', $like);
         });
     }

@@ -4,7 +4,7 @@ import type { QueryValue } from "@/lib/api/query-string";
 import type { CategoriesData } from "@/types/category";
 import type { ProductSort, ProductsPage } from "@/types/product";
 
-export const CATALOG_PAGE_SIZE = 10;
+export const CATALOG_PAGE_SIZE = 21;
 
 export interface CatalogParams {
   search: string;

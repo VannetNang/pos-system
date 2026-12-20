@@ -284,7 +284,7 @@ export function CashCheckoutModal({ onClose, onPaid }: CashCheckoutModalProps) {
 
         {quote.isPending ? (
           <div className="flex justify-center p-10">
-            <Loader2 className="size-6 animate-spin text-slate-500" aria-label="Loading total" />
+            <Loader2 className="size-6 animate-spin text-[#0096c7]" aria-label="Loading total" />
           </div>
         ) : blocked ? (
           <div role="alert" className="space-y-3 rounded-xl border-2 border-amber-400 bg-amber-50 p-4 text-amber-950">

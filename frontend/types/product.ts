@@ -9,6 +9,8 @@ export interface ProductCategory {
 export interface Product {
   id: number;
   name: string;
+  barcode?: string | null;
+  sku?: string | null;
   description: string | null;
   price: number;
   image_url: string | null;

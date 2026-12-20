@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Pencil, Plus, Search, Tags, Trash2, ImageOff, X } from "lucide-react";
+import { Pencil, Plus, Search, Tags, Trash2, ImageOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CategoriesManager } from "@/components/admin/products/categories-manager";
 import { DeleteProductDialog } from "@/components/admin/products/delete-product-dialog";
 import { ProductFormDialog } from "@/components/admin/products/product-form-dialog";
-import { ErrorBox, PageShell, Pager, inputClass, selectClass } from "@/components/admin/common";
+import { ErrorBox, PageShell, Pager, inputClass, primaryButton, selectClass } from "@/components/admin/common";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { formatUsd } from "@/lib/format";
 import { adminProductsQueryOptions, summaryQueryOptions } from "@/lib/query/admin";
@@ -31,23 +32,72 @@ type Dialogs =
   | { kind: "categories" }
   | null;
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "warning" }) {
+function Stat({ label, value, tone, loading }: { label: string; value: string; tone?: "warning"; loading?: boolean }) {
   return (
     <div
       className={cn(
         "rounded-xl border-2 p-4",
-        tone === "warning" ? "border-amber-500 bg-amber-50" : "border-slate-200 bg-white",
+        tone === "warning" ? "border-[#ffd166] bg-[#ffd166]/20" : "border-slate-200 bg-white",
       )}
     >
       <p className="text-sm font-semibold text-slate-600">{label}</p>
-      <p className="text-2xl font-extrabold tabular-nums text-slate-900">{value}</p>
+      {loading ? (
+        <Skeleton className="mt-1.5 h-8 w-24" />
+      ) : (
+        <p className="text-2xl font-extrabold tabular-nums text-[#0d253f]">{value}</p>
+      )}
     </div>
   );
 }
 
-export function ProductsManager({ initialLowStock }: { initialLowStock: boolean }) {
+function ProductRowsSkeleton() {
+  return (
+    <>
+      {Array.from({ length: 8 }).map((_, index) => (
+        <tr key={index} className="border-t border-slate-200">
+          <td className="px-4 py-3">
+            <div className="flex items-center gap-3">
+              <Skeleton className="size-12 shrink-0 rounded-lg" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-40 max-w-full" />
+                <Skeleton className="h-3 w-56 max-w-full" />
+              </div>
+            </div>
+          </td>
+          <td className="px-4 py-3">
+            <Skeleton className="h-4 w-24" />
+          </td>
+          <td className="px-4 py-3">
+            <div className="flex justify-end">
+              <Skeleton className="h-4 w-16" />
+            </div>
+          </td>
+          <td className="px-4 py-3">
+            <div className="flex justify-end">
+              <Skeleton className="h-5 w-20 rounded-md" />
+            </div>
+          </td>
+          <td className="px-4 py-3">
+            <div className="flex justify-end gap-2">
+              <Skeleton className="h-10 w-20 rounded-lg" />
+              <Skeleton className="h-10 w-10 rounded-lg" />
+            </div>
+          </td>
+        </tr>
+      ))}
+    </>
+  );
+}
+
+export function ProductsManager({
+  initialLowStock,
+  initialCategoryId = null,
+}: {
+  initialLowStock: boolean;
+  initialCategoryId?: number | null;
+}) {
   const [searchInput, setSearchInput] = useState("");
-  const [categoryId, setCategoryId] = useState<number | null>(null);
+  const [categoryId, setCategoryId] = useState<number | null>(initialCategoryId);
   const [lowStock, setLowStock] = useState(initialLowStock);
   const [sort, setSort] = useState<ProductSort>(initialLowStock ? "stock_asc" : "newest");
   const [page, setPage] = useState(1);
@@ -60,6 +110,7 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
 
   const rows = products.data?.products ?? [];
   const totals = summary.data?.totals;
+  const showSkeleton = products.isPending || products.isPlaceholderData;
 
   return (
     <PageShell
@@ -78,21 +129,22 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
           <Button
             type="button"
             onClick={() => setDialog({ kind: "create" })}
-            className="h-11 bg-slate-900 font-semibold text-white hover:bg-slate-800"
+            className={primaryButton}
           >
             <Plus className="size-4" aria-hidden /> Add product
           </Button>
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Stat label="Total products" value={totals ? String(totals.products) : "-"} />
+      <div className="grid gap-3 sm:grid-cols-3" aria-busy={summary.isPending}>
+        <Stat label="Total products" value={totals ? String(totals.products) : "-"} loading={summary.isPending} />
         <Stat
           label="Low stock"
           value={totals ? String(totals.low_stock_products) : "-"}
           tone={totals && totals.low_stock_products > 0 ? "warning" : undefined}
+          loading={summary.isPending}
         />
-        <Stat label="Inventory value" value={totals ? formatUsd(totals.inventory_value) : "-"} />
+        <Stat label="Inventory value" value={totals ? formatUsd(totals.inventory_value) : "-"} loading={summary.isPending} />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -155,8 +207,8 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
           className={cn(
             "flex h-11 items-center gap-2 rounded-lg border-2 px-4 text-sm font-semibold transition-colors",
             lowStock
-              ? "border-amber-600 bg-amber-100 text-amber-950"
-              : "border-slate-300 bg-white text-slate-800 hover:border-slate-500",
+              ? "border-[#ffd166] bg-[#ffd166]/30 text-[#3d2c00]"
+              : "border-slate-300 bg-white text-[#0d253f] hover:border-[#0096c7]",
           )}
         >
           Low stock only
@@ -166,13 +218,8 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
 
       {products.isError ? <ErrorBox error={products.error} onRetry={() => void products.refetch()} /> : null}
 
-      <div
-        className={cn(
-          "overflow-x-auto rounded-xl border-2 border-slate-200 bg-white",
-          products.isPlaceholderData && "opacity-60 transition-opacity",
-        )}
-      >
-        <table className="w-full min-w-180 text-left text-sm">
+      <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+        <table className="w-full min-w-180 text-left text-sm" aria-busy={showSkeleton}>
           <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>
               <th className="px-4 py-3">Product</th>
@@ -185,12 +232,8 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
-            {products.isPending ? (
-              <tr>
-                <td colSpan={5} className="p-10 text-center">
-                  <Loader2 className="mx-auto size-6 animate-spin text-slate-500" aria-label="Loading products" />
-                </td>
-              </tr>
+            {showSkeleton ? (
+              <ProductRowsSkeleton />
             ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-10 text-center text-slate-600">
@@ -199,7 +242,7 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
               </tr>
             ) : (
               rows.map((product) => (
-                <tr key={product.id} className="text-slate-900">
+                                  <tr key={product.id} className="text-[#0d253f] transition-colors hover:bg-[#f4f7fa]">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-400">
@@ -225,10 +268,10 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
                       className={cn(
                         "rounded-md px-2 py-0.5 text-xs font-bold tabular-nums",
                         product.stock_quantity === 0
-                          ? "bg-red-100 text-red-900"
+                          ? "bg-[#d90429]/15 text-[#a3001f]"
                           : product.is_low_stock
-                            ? "bg-amber-100 text-amber-900"
-                            : "bg-emerald-100 text-emerald-900",
+                            ? "bg-[#ffd166] text-[#3d2c00]"
+                            : "bg-[#38b000]/15 text-[#1e5c00]",
                       )}
                     >
                       {product.stock_quantity === 0 ? "Out of stock" : `${product.stock_quantity} units`}
@@ -250,7 +293,7 @@ export function ProductsManager({ initialLowStock }: { initialLowStock: boolean 
                         variant="outline"
                         aria-label={`Delete ${product.name}`}
                         onClick={() => setDialog({ kind: "delete", product })}
-                        className="h-10 border-2 border-slate-300 text-red-700"
+                        className="h-10 border-2 border-slate-300 text-[#d90429] hover:bg-[#d90429]/10"
                       >
                         <Trash2 className="size-4" aria-hidden />
                       </Button>

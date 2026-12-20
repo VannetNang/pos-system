@@ -7,9 +7,26 @@ import { cn } from "@/lib/utils";
 import type { Pagination } from "@/types/api";
 
 export const selectClass =
-  "h-11 rounded-lg border-2 border-slate-300 bg-white px-3 text-sm font-medium text-slate-900";
+  "h-11 rounded-lg border-2 border-slate-300 bg-white px-3 text-sm font-medium text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
 
-export const inputClass = "h-11 border-2 border-slate-300 bg-white text-base";
+export const inputClass =
+  "h-11 border-2 border-slate-300 bg-white text-base focus-visible:border-[#0096c7] focus-visible:ring-2 focus-visible:ring-[#4cc9f0]/40";
+
+/** Primary CTA button: brand navy with white text. */
+export const primaryButton =
+  "h-11 bg-[#0d253f] font-semibold text-white hover:bg-[#16385c]";
+
+/** Accent CTA button: brand blue with white text. */
+export const accentButton =
+  "h-11 bg-[#0096c7] font-semibold text-white hover:bg-[#0077b6]";
+
+/** Danger / delete button. */
+export const dangerButton =
+  "h-11 bg-[#d90429] font-semibold text-white hover:bg-[#b50323]";
+
+export const badgeSuccess = "bg-[#38b000]/15 text-[#1e5c00]";
+export const badgeWarning = "bg-[#ffd166] text-[#3d2c00]";
+export const badgeDanger = "bg-[#d90429]/12 text-[#a3001f]";
 
 export function PageShell({
   title,
@@ -26,7 +43,7 @@ export function PageShell({
     <div className="space-y-5 px-4 py-6 pr-6 md:px-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">{title}</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-[#0d253f]">{title}</h1>
           {description ? <p className="text-sm text-slate-600">{description}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -40,12 +57,12 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
   return (
     <div
       role="alert"
-      className="flex items-center gap-3 rounded-xl border-2 border-red-300 bg-red-50 p-4 text-red-950"
+      className="flex items-center gap-3 rounded-xl border-2 border-[#d90429]/40 bg-[#d90429]/5 p-4 text-[#7a0018]"
     >
-      <AlertCircle className="size-5 shrink-0" aria-hidden />
+      <AlertCircle className="size-5 shrink-0 text-[#d90429]" aria-hidden />
       <p className="flex-1 text-sm">{errorMessage(error)}</p>
       {onRetry ? (
-        <Button onClick={onRetry} className="h-10 bg-slate-900 text-white">
+        <Button onClick={onRetry} className="h-10 bg-[#0d253f] text-white hover:bg-[#16385c]">
           Retry
         </Button>
       ) : null}
@@ -76,20 +93,21 @@ export function Pager({
         variant="outline"
         disabled={pagination.current_page <= 1}
         onClick={() => onPage(pagination.current_page - 1)}
-        className="h-11 border-2 border-slate-300 font-semibold"
+        className="h-11 border-2 border-slate-300 font-semibold hover:border-[#0096c7] hover:bg-[#4cc9f0]/15 hover:text-[#0d253f]"
       >
         <ChevronLeft className="size-4" aria-hidden /> Previous
       </Button>
-      <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-slate-800">
-        {fetching ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}
-        Page {pagination.current_page} of {pagination.last_page} {"\u00b7"} {pagination.total} {noun}
+      <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-[#0d253f]">
+        {fetching ? <Loader2 className="size-4 animate-spin text-[#0096c7]" aria-hidden /> : null}
+        Page <span className="rounded-md bg-[#0d253f] px-2 py-0.5 text-white">{pagination.current_page}</span> of{" "}
+        {pagination.last_page} ({pagination.total} {noun})
       </span>
       <Button
         type="button"
         variant="outline"
         disabled={pagination.current_page >= pagination.last_page}
         onClick={() => onPage(pagination.current_page + 1)}
-        className="h-11 border-2 border-slate-300 font-semibold"
+        className="h-11 border-2 border-slate-300 font-semibold hover:border-[#0096c7] hover:bg-[#4cc9f0]/15 hover:text-[#0d253f]"
       >
         Next <ChevronRight className="size-4" aria-hidden />
       </Button>
@@ -119,7 +137,9 @@ export function SegmentedTabs<T extends string>({
           onClick={() => onChange(option.value)}
           className={cn(
             "h-9 rounded-md px-3 text-sm font-semibold transition-colors",
-            value === option.value ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100",
+            value === option.value
+              ? "bg-[#0d253f] text-white"
+              : "text-[#0d253f]/80 hover:bg-[#4cc9f0]/15 hover:text-[#0d253f]",
           )}
         >
           {option.label}
@@ -147,7 +167,7 @@ export function Card({
   return (
     <section className={cn("rounded-xl border-2 border-slate-200 bg-white", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 px-4 py-3">
-        <h2 className="font-bold text-slate-900">{title}</h2>
+        <h2 className="font-bold text-[#0d253f]">{title}</h2>
         {action}
       </div>
       <div className="p-4">{children}</div>

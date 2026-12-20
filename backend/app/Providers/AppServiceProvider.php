@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Services\Bakong\BakongGateway;
 use App\Services\Bakong\BakongService;
 use App\Services\OrderCalculationService;
+use App\Services\SettingsService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -34,6 +35,13 @@ class AppServiceProvider extends ServiceProvider
     {
         if ($this->app->environment('production')) {
             URL::forceScheme('https');
+        }
+
+        // Stored store settings override pricing, stock threshold and Bakong defaults.
+        try {
+            $this->app->make(SettingsService::class)->applyToConfig();
+        } catch (\Throwable) {
+            // Database not ready yet (for example during a fresh install).
         }
 
         // ===== Rate limiters for RESTs Api (per user, or per IP when guest) =====

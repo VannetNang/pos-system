@@ -30,6 +30,8 @@ interface CartState {
   decrement: (productId: number) => void;
   remove: (productId: number) => void;
   clear: () => void;
+  /** Replaces the cart with saved lines (used when resuming a held order). */
+  setLines: (lines: CartLine[]) => void;
   /** Takes authoritative price/stock from a quote, so the cart never keeps a stale price. */
   syncFromQuote: (items: { product_id: number; price: number; stock_quantity: number }[]) => void;
   /** Applies a 422 INSUFFICIENT_STOCK answer: caps quantities, drops sold-out lines, remembers the shortages. */
@@ -116,6 +118,13 @@ export const useCartStore = create<CartState>()(
 
       clear: () => set({ lines: [], shortages: {}, lastTouched: null }),
 
+      setLines: (lines) =>
+        set({
+          lines: lines.map((line) => ({ ...line })),
+          shortages: {},
+          lastTouched: lines.length > 0 ? lines[lines.length - 1].product_id : null,
+        }),
+
       syncFromQuote: (items) =>
         set((state) => {
           const byId = new Map(items.map((item) => [item.product_id, item]));
@@ -181,6 +190,6 @@ export function selectCheckoutItems(lines: CartLine[]): CheckoutItem[] {
   return lines.map((line) => ({ product_id: line.product_id, quantity: line.quantity }));
 }
 
-export function selectTotals(lines: CartLine[]): Totals {
-  return previewTotals(lines);
+export function selectTotals(lines: CartLine[], taxRatePercent?: number): Totals {
+  return previewTotals(lines, taxRatePercent);
 }

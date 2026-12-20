@@ -74,6 +74,8 @@ class ProductController extends Controller
 
         $fields = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'barcode' => ['nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->whereNull('deleted_at')],
+            'sku' => ['nullable', 'string', 'max:100', Rule::unique('products', 'sku')->whereNull('deleted_at')],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             // 2 MB: PHP's default upload_max_filesize is 2M too
@@ -108,6 +110,8 @@ class ProductController extends Controller
 
         $fields = $request->validate([
             'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'barcode' => ['sometimes', 'nullable', 'string', 'max:100', Rule::unique('products', 'barcode')->whereNull('deleted_at')->ignore($product->id)],
+            'sku' => ['sometimes', 'nullable', 'string', 'max:100', Rule::unique('products', 'sku')->whereNull('deleted_at')->ignore($product->id)],
             'description' => ['sometimes', 'nullable', 'string'],
             'price' => ['sometimes', 'required', 'numeric', 'min:0', 'max:9999999'],
             'image_url' => ['nullable', 'image', 'mimes:jpg,png,webp', 'max:2048'],

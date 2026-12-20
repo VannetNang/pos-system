@@ -15,8 +15,10 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PosProductGridSkeleton } from "@/components/shared/skeletons";
 import { TouchKeyboard } from "@/components/pos/touch-keyboard";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { api } from "@/lib/api/client";
 import { errorMessage } from "@/lib/api/errors";
 import { formatUsd } from "@/lib/format";
 import {
@@ -27,7 +29,7 @@ import {
 } from "@/lib/query/catalog";
 import { cn } from "@/lib/utils";
 import { useCartStore } from "@/stores/cart-store";
-import type { Product, ProductSort } from "@/types/product";
+import type { Product, ProductSort, ProductsPage } from "@/types/product";
 
 const SORT_OPTIONS: { value: ProductSort; label: string }[] = [
   { value: "newest", label: "Newest" },
@@ -78,7 +80,7 @@ const CatalogCard = memo(function CatalogCard({ product, inCart, onAdd }: Catalo
         outOfStock
           ? "cursor-not-allowed border-pos-line opacity-70"
           : "cursor-pointer border-pos-line hover:border-pos-secondary hover:shadow-md active:scale-[0.98]",
-        inCart > 0 && !outOfStock && "border-pos-secondary ring-1 ring-pos-secondary",
+        inCart > 0 && !outOfStock && "border-[#0096c7] ring-1 ring-[#0096c7]/40",
       )}
     >
       <div
@@ -103,7 +105,7 @@ const CatalogCard = memo(function CatalogCard({ product, inCart, onAdd }: Catalo
         )}
 
         {inCart > 0 ? (
-          <span className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-pos-secondary text-sm font-bold tabular-nums text-white">
+          <span className="absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-full bg-[#0096c7] text-sm font-bold tabular-nums text-white shadow-sm">
             {inCart}
           </span>
         ) : null}
@@ -146,11 +148,12 @@ const CatalogCard = memo(function CatalogCard({ product, inCart, onAdd }: Catalo
           </span>
           <button
             type="button"
-            disabled={outOfStock}
+            disabled={outOfStock || atLimit}
             onClick={(event) => {
               event.stopPropagation();
               handleAdd();
             }}
+            title={atLimit ? "Max stock already in cart" : undefined}
             aria-label={`Add ${product.name}`}
             className="flex size-8 shrink-0 items-center justify-center rounded-full bg-pos-secondary text-white transition-colors hover:bg-pos-accent hover:text-pos-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pos-secondary/50 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -168,7 +171,10 @@ export function ProductCatalog() {
   const [sort, setSort] = useState<ProductSort>(DEFAULT_CATALOG.sort);
   const [page, setPage] = useState(DEFAULT_CATALOG.page);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [scanFlash, setScanFlash] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
+  const scanningRef = useRef(false);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const search = useDebouncedValue(searchInput.trim(), 300);
 
@@ -211,6 +217,54 @@ export function ProductCatalog() {
     searchRef.current?.blur();
   }
 
+  function flashScan() {
+    setScanFlash(true);
+
+    if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    flashTimerRef.current = setTimeout(() => setScanFlash(false), 900);
+  }
+
+  /** USB barcode scanner: fast text + Enter -> exact barcode/SKU match auto-adds one unit. */
+  async function handleScanEnter() {
+    const code = searchInput.trim();
+
+    if (!code || scanningRef.current) return;
+    scanningRef.current = true;
+
+    try {
+      const result = await api<ProductsPage>("products", {
+        query: { search: code, per_page: 50 },
+      });
+      const needle = code.toLowerCase();
+      const match = result.products.find(
+        (product) =>
+          (product.barcode && product.barcode.toLowerCase() === needle) ||
+          (product.sku && product.sku.toLowerCase() === needle),
+      );
+
+      if (!match) return;
+
+      if (match.stock_quantity <= 0) {
+        toast.warning(`${match.name} is out of stock.`);
+      } else {
+        const added = add(match);
+
+        if (added === "max") {
+          toast.warning(`Only ${match.stock_quantity} of ${match.name} in stock.`);
+        } else {
+          flashScan();
+        }
+      }
+
+      setSearchInput("");
+      setPage(1);
+    } catch {
+      // Keep the typed search when the lookup fails; the normal search still runs.
+    } finally {
+      scanningRef.current = false;
+    }
+  }
+
   const items = products.data?.products ?? [];
   const pagination = products.data?.pagination;
 
@@ -230,6 +284,12 @@ export function ProductCatalog() {
             onChange={(event) => updateSearch(event.target.value)}
             onFocus={() => setKeyboardOpen(true)}
             onKeyDown={(event) => {
+              if (event.key === "Enter" && searchInput.trim()) {
+                event.preventDefault();
+                void handleScanEnter();
+                return;
+              }
+
               if (event.key !== "Escape") return;
 
               // First Escape clears the text, the next one leaves the field.
@@ -241,7 +301,12 @@ export function ProductCatalog() {
             }}
             placeholder="Search products..."
             aria-label="Search products"
-            className="h-11 w-full rounded-lg border border-pos-line bg-pos-surface pl-10 pr-10 text-sm text-pos-ink outline-none transition-colors placeholder:text-pos-muted/70 hover:border-pos-secondary/60 focus:border-pos-secondary focus:ring-2 focus:ring-pos-secondary/25 [&::-webkit-search-cancel-button]:hidden"
+            className={cn(
+              "h-11 w-full rounded-lg border bg-pos-surface pl-10 pr-10 text-sm text-pos-ink outline-none transition-colors placeholder:text-pos-muted/70 hover:border-pos-secondary/60 focus:border-pos-secondary focus:ring-2 focus:ring-pos-secondary/25 [&::-webkit-search-cancel-button]:hidden",
+              scanFlash
+                ? "border-[#38b000] ring-2 ring-[#4cc9f0]/70"
+                : "border-pos-line",
+            )}
           />
           {searchInput ? (
             <button
@@ -255,29 +320,7 @@ export function ProductCatalog() {
           ) : null}
         </div>
 
-        <div className="relative">
-          <select
-            value={categoryId ?? ""}
-            onChange={(event) =>
-              changeFilter(setCategoryId, event.target.value === "" ? null : Number(event.target.value))
-            }
-            aria-label="Category"
-            className={cn(SELECT_CLASS, "min-w-40")}
-          >
-            <option value="">All Category</option>
-            {(categories.data ?? []).map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDown
-            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-pos-secondary"
-            aria-hidden
-          />
-        </div>
-
-        <div className="relative">
+        <div className="relative ml-auto">
           <select
             value={sort}
             onChange={(event) => changeFilter(setSort, event.target.value as ProductSort)}
@@ -298,9 +341,55 @@ export function ProductCatalog() {
       </div>
 
       <div
+        role="tablist"
+        aria-label="Product categories"
+        className="flex shrink-0 flex-nowrap items-center gap-2 overflow-x-auto pb-1"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={categoryId === null}
+          onClick={() => changeFilter(setCategoryId, null)}
+          className={cn(
+            "h-9 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors",
+            categoryId === null
+              ? "border-[#0d253f] bg-[#0d253f] text-white"
+              : "border-pos-line bg-pos-surface text-pos-ink hover:border-[#4cc9f0] hover:bg-[#4cc9f0]/15",
+          )}
+        >
+          All
+        </button>
+        {categories.isPending
+          ? Array.from({ length: 4 }).map((_, index) => (
+              <span
+                key={index}
+                className="h-9 w-20 shrink-0 animate-pulse rounded-full bg-slate-200/70"
+                aria-hidden
+              />
+            ))
+          : (categories.data ?? []).map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                role="tab"
+                aria-selected={categoryId === category.id}
+                onClick={() => changeFilter(setCategoryId, category.id)}
+                className={cn(
+                  "h-9 shrink-0 whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors",
+                  categoryId === category.id
+                    ? "border-[#0d253f] bg-[#0d253f] text-white"
+                    : "border-pos-line bg-pos-surface text-pos-ink hover:border-[#4cc9f0] hover:bg-[#4cc9f0]/15",
+                )}
+              >
+                {category.name}
+              </button>
+            ))}
+      </div>
+
+      <div
         className={cn(
           "pos-scroll min-h-0 pr-1 lg:flex-1 lg:overflow-y-auto",
-          products.isPlaceholderData && "opacity-60 transition-opacity",
+          products.isPlaceholderData && "opacity-70 transition-opacity",
         )}
       >
         {products.isError ? (
@@ -319,11 +408,7 @@ export function ProductCatalog() {
             </Button>
           </div>
         ) : products.isPending ? (
-          <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]">
-            {Array.from({ length: CATALOG_PAGE_SIZE }).map((_, index) => (
-              <div key={index} className="h-[250px] animate-pulse rounded-xl bg-pos-surface" />
-            ))}
-          </div>
+          <PosProductGridSkeleton count={CATALOG_PAGE_SIZE} />
         ) : items.length === 0 ? (
           <div className="rounded-xl border border-dashed border-pos-line bg-pos-surface p-12 text-center">
             <p className="font-semibold text-pos-ink">No products found</p>

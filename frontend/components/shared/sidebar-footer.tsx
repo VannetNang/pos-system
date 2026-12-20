@@ -28,20 +28,20 @@ const UserFooter = ({ user }: { user: SessionUser }) => {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="text-[#f8f9fa] hover:bg-[#16385c] hover:text-[#f8f9fa] data-[state=open]:bg-[#16385c] data-[state=open]:text-[#f8f9fa]"
             >
-              <Avatar className="h-8 w-8 rounded-lg mr-1">
-                <AvatarFallback className="rounded-lg">
+              <Avatar className="mr-1 h-8 w-8 rounded-lg">
+                <AvatarFallback className="rounded-lg bg-[#4cc9f0] font-bold text-[#0d253f]">
                   {user.name.charAt(0).toUpperCase() || "U"}
                 </AvatarFallback>
               </Avatar>
               <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">{user.name}</span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="truncate font-semibold text-[#f8f9fa]">{user.name}</span>
+                <span className="truncate text-xs text-[#cbd5e1]">
                   {user.email}
                 </span>
               </div>
-              <ChevronsUpDown className="ml-auto size-4" />
+              <ChevronsUpDown className="ml-auto size-4 text-[#cbd5e1]" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -60,7 +60,7 @@ const UserFooter = ({ user }: { user: SessionUser }) => {
             <DropdownMenuItem
               disabled={isPending}
               onSelect={() => void logout()}
-              className="text-destructive focus:bg-destructive/10"
+              className="text-[#d90429] focus:bg-[#d90429]/10 focus:text-[#d90429]"
             >
               <LogOut className="mr-2 size-4" />
               <span>{isPending ? "Signing out..." : "Log out"}</span>
