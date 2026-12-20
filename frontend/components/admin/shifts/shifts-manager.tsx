@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, ChevronDown, Eye, Search, Wallet } from "lucide-react";
+import { ChevronDown, Eye, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -13,13 +13,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ErrorBox, PageShell, Pager } from "@/components/admin/common";
+import { CashierCombobox } from "@/components/admin/cashier-combobox";
 import { cashierOptionsQueryOptions } from "@/lib/query/admin";
 import { shiftDate } from "@/lib/dates";
 import { formatDateTime, formatKhr, formatOrderNumber, formatUsd, todayInPhnomPenh } from "@/lib/format";
 import { shiftDetailQueryOptions, shiftsQueryOptions, type ShiftFilter } from "@/lib/query/shifts";
 import { cn } from "@/lib/utils";
 import type { Shift, ShiftStatus } from "@/types/shift";
-import type { User } from "@/types/user";
 
 const BRAND_SELECT_CLASS =
   "h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#0d253f]/15 bg-white pl-3 pr-9 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
@@ -78,127 +78,6 @@ function BrandSelect({
         {children}
       </select>
       <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#0096c7]" aria-hidden />
-    </div>
-  );
-}
-
-function CashierCombobox({
-  cashiers,
-  value,
-  onChange,
-}: {
-  cashiers: User[];
-  value: number | null;
-  onChange: (userId: number | null) => void;
-}) {
-  const [open, setOpen] = useState(false);
-  const [term, setTerm] = useState("");
-  const rootRef = useRef<HTMLDivElement>(null);
-  const selected = cashiers.find((user) => user.id === value) ?? null;
-
-  useEffect(() => {
-    if (!open) return;
-
-    function onPointerDown(event: MouseEvent) {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const matches = useMemo(() => {
-    const needle = term.trim().toLowerCase();
-
-    return needle ? cashiers.filter((user) => user.name.toLowerCase().includes(needle)) : cashiers;
-  }, [cashiers, term]);
-
-  function pick(userId: number | null) {
-    onChange(userId);
-    setTerm("");
-    setOpen(false);
-  }
-
-  return (
-    <div ref={rootRef} className="relative shrink-0">
-      <button
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label="Cashier"
-        onClick={() => {
-          if (open) setTerm("");
-          setOpen(!open);
-        }}
-        className={cn(BRAND_SELECT_CLASS, "w-52 truncate pr-9 text-left")}
-      >
-        {selected ? selected.name : "All cashiers"}
-      </button>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-[#0096c7]" aria-hidden />
-
-      {open ? (
-        <div className="absolute left-0 top-[calc(100%+6px)] z-40 w-64 overflow-hidden rounded-xl border border-[#0d253f]/15 bg-white shadow-lg">
-          <div className="relative border-b border-[#0d253f]/10 p-2">
-            <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-slate-500" aria-hidden />
-            <input
-              autoFocus
-              type="search"
-              value={term}
-              onChange={(event) => setTerm(event.target.value)}
-              placeholder="Search cashier"
-              aria-label="Search cashier"
-              className="h-10 w-full rounded-lg border border-[#0d253f]/15 bg-white pl-9 pr-3 text-sm font-medium text-[#0d253f] outline-none focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40"
-            />
-          </div>
-          <ul role="listbox" aria-label="Cashiers" className="max-h-60 overflow-y-auto p-1">
-            <li>
-              <button
-                type="button"
-                role="option"
-                aria-selected={value === null}
-                onClick={() => pick(null)}
-                className={cn(
-                  "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
-                  value === null ? "bg-[#4cc9f0]/20 text-[#0d253f]" : "text-[#0d253f] hover:bg-[#f4f7fa]",
-                )}
-              >
-                All cashiers
-                {value === null ? <Check className="size-4 text-[#0096c7]" aria-hidden /> : null}
-              </button>
-            </li>
-            {matches.length === 0 ? (
-              <li className="px-3 py-2 text-sm text-slate-500">No cashier found</li>
-            ) : (
-              matches.map((user) => (
-                <li key={user.id}>
-                  <button
-                    type="button"
-                    role="option"
-                    aria-selected={value === user.id}
-                    onClick={() => pick(user.id)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
-                      value === user.id ? "bg-[#4cc9f0]/20 text-[#0d253f]" : "text-[#0d253f] hover:bg-[#f4f7fa]",
-                    )}
-                  >
-                    <span className="truncate">{user.name}</span>
-                    {value === user.id ? <Check className="size-4 shrink-0 text-[#0096c7]" aria-hidden /> : null}
-                  </button>
-                </li>
-              ))
-            )}
-          </ul>
-        </div>
-      ) : null}
     </div>
   );
 }
