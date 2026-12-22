@@ -43,7 +43,7 @@ function CardShell({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex h-full flex-col rounded-xl border-2 border-slate-200 bg-white">
+    <section className="flex h-full min-w-0 flex-col rounded-xl border-2 border-slate-200 bg-white">
       <div className="border-b-2 border-slate-200 px-4 py-3">
         <h3 className="font-bold text-[#0d253f]">{title}</h3>
         <p className="text-xs text-slate-600">{subtitle}</p>
@@ -57,7 +57,7 @@ function CardShell({
 
 function InsightsSkeleton() {
   return (
-    <div className="grid gap-4 lg:grid-cols-3" aria-busy="true" aria-label="Loading insights">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3" aria-busy="true" aria-label="Loading insights">
       {Array.from({ length: 3 }).map((_, index) => (
         <div key={index} className="rounded-xl border-2 border-slate-200 bg-white">
           <div className="space-y-1.5 border-b-2 border-slate-200 px-4 py-3">
@@ -144,7 +144,7 @@ export function InsightsRow({ period }: { period: TopPeriod }) {
       ) : loading || !data ? (
         <InsightsSkeleton />
       ) : (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <CardShell title="Payment split" subtitle={`Cash vs Bakong KHQR · ${rangeLabel}`}>
             <div className="flex h-4 w-full overflow-hidden rounded-full bg-slate-100">
               {paymentTotal > 0 ? (
@@ -193,7 +193,7 @@ export function InsightsRow({ period }: { period: TopPeriod }) {
           </CardShell>
 
           <CardShell title="Sales by hour" subtitle={`Asia/Phnom_Penh · ${rangeLabel}`}>
-            <div className="h-48 w-full" role="img" aria-label="Revenue by hour of day">
+            <div className="h-48 w-full min-w-0" role="img" aria-label="Revenue by hour of day">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={hourRows} margin={{ top: 4, right: 4, bottom: 0, left: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" vertical={false} />

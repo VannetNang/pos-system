@@ -136,7 +136,7 @@ export function ProductsManager({
         </>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-3" aria-busy={summary.isPending}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy={summary.isPending}>
         <Stat label="Total products" value={totals ? String(totals.products) : "-"} loading={summary.isPending} />
         <Stat
           label="Low stock"
@@ -144,11 +144,13 @@ export function ProductsManager({
           tone={totals && totals.low_stock_products > 0 ? "warning" : undefined}
           loading={summary.isPending}
         />
-        <Stat label="Inventory value" value={totals ? formatUsd(totals.inventory_value) : "-"} loading={summary.isPending} />
+        <div className="sm:col-span-2 lg:col-span-1">
+          <Stat label="Inventory value" value={totals ? formatUsd(totals.inventory_value) : "-"} loading={summary.isPending} />
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <div className="relative min-w-56 flex-1">
+        <div className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-slate-500" aria-hidden />
           <Input
             type="search"
@@ -170,7 +172,7 @@ export function ProductsManager({
             setCategoryId(event.target.value === "" ? null : Number(event.target.value));
             setPage(1);
           }}
-          className={selectClass}
+          className={cn(selectClass, "w-full sm:w-auto")}
         >
           <option value="">All categories</option>
           {(categories.data ?? []).map((category) => (
@@ -187,7 +189,7 @@ export function ProductsManager({
             setSort(event.target.value as ProductSort);
             setPage(1);
           }}
-          className={selectClass}
+          className={cn(selectClass, "w-full sm:w-auto")}
         >
           {SORTS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -205,7 +207,7 @@ export function ProductsManager({
             setPage(1);
           }}
           className={cn(
-            "flex h-11 items-center gap-2 rounded-lg border-2 px-4 text-sm font-semibold transition-colors",
+            "flex h-11 w-full items-center justify-center gap-2 rounded-lg border-2 px-4 text-sm font-semibold transition-colors sm:w-auto",
             lowStock
               ? "border-[#ffd166] bg-[#ffd166]/30 text-[#3d2c00]"
               : "border-slate-300 bg-white text-[#0d253f] hover:border-[#0096c7]",
@@ -218,7 +220,7 @@ export function ProductsManager({
 
       {products.isError ? <ErrorBox error={products.error} onRetry={() => void products.refetch()} /> : null}
 
-      <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border-2 border-slate-200 bg-white">
         <table className="w-full min-w-180 text-left text-sm" aria-busy={showSkeleton}>
           <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>

@@ -157,7 +157,7 @@ export function TopPerformers() {
         <h2 className="text-lg font-bold text-[#0d253f]">Top performers</h2>
         <SegmentedTabs label="Top performers period" value={period} onChange={setPeriod} options={PERIODS} />
       </div>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         <TopProducts period={period} />
         <TopCategories period={period} />
         <TopStaff period={period} />

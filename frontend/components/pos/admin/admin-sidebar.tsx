@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarSeparator,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { Package, LayoutDashboard, Users, ClipboardList, Clock, Tags, Settings } from "lucide-react";
 import Link from "next/link";
@@ -21,6 +22,12 @@ import type { SessionUser } from "@/types/user";
 
 const AdminSidebar = ({ user }: { user: SessionUser }) => {
   const pathname = usePathname();
+  const { isMobile, setOpenMobile } = useSidebar();
+
+  // Close the mobile drawer after a navigation link is tapped.
+  function closeOnMobile() {
+    if (isMobile) setOpenMobile(false);
+  }
 
   const items = [
     {
@@ -120,7 +127,7 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
                         : "text-[#f8f9fa] hover:bg-[#16385c] hover:text-[#f8f9fa]",
                     )}
                   >
-                    <Link href={item.url} className="flex items-center gap-4 px-3">
+                    <Link href={item.url} onClick={closeOnMobile} className="flex items-center gap-4 px-3">
                       <item.icon
                         className={cn("size-6 shrink-0", active ? "text-[#0d253f]" : item.color)}
                       />

@@ -118,17 +118,18 @@ function PerformanceChart({
 
   return (
     <>
-      <div className="h-72 w-full" role="img" aria-label="Staff performance bar chart">
+      <div className="h-64 w-full min-w-0 sm:h-72" role="img" aria-label="Staff performance bar chart">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 4, left: 0 }}>
             <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" vertical={false} />
             <XAxis
               dataKey="name"
-              interval={0}
+              interval="preserveStartEnd"
+              minTickGap={8}
               tickFormatter={(value: string) =>
-                value.length > 12 ? `${value.slice(0, 11)}\u2026` : value
+                value.length > 10 ? `${value.slice(0, 9)}\u2026` : value
               }
-              tick={{ fill: "#334155", fontSize: 12 }}
+              tick={{ fill: "#334155", fontSize: 11 }}
             />
             <YAxis
               allowDecimals={false}
@@ -187,7 +188,7 @@ export function StaffPerformance() {
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard icon={Users} label="Total Staff" loading={loading}>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0d253f]">
             {counts?.total ?? 0}
@@ -240,7 +241,7 @@ export function StaffPerformance() {
         </KpiCard>
       </div>
 
-      <section className="rounded-xl border-2 border-slate-200 bg-white">
+      <section className="min-w-0 rounded-xl border-2 border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-slate-200 px-4 py-3">
           <div>
             <h2 className="font-bold text-[#0d253f]">Staff performance</h2>

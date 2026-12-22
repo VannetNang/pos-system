@@ -9,6 +9,13 @@ import type { User } from "@/types/user";
 const BRAND_SELECT_CLASS =
   "h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#0d253f]/15 bg-white pl-3 pr-9 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
 
+type MenuPosition = {
+  top: number;
+  left: number;
+  width: number;
+  maxHeight: number;
+};
+
 /**
  * Searchable cashier picker shared by /admin/orders and /admin/shifts.
  * The menu portals to document.body so it floats over cards and never clips.
@@ -24,7 +31,7 @@ export function CashierCombobox({
 }) {
   const [open, setOpen] = useState(false);
   const [term, setTerm] = useState("");
-  const [position, setPosition] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [position, setPosition] = useState<MenuPosition | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -35,10 +42,16 @@ export function CashierCombobox({
 
     if (!rect) return;
 
-    const width = Math.max(rect.width, 256);
-    const left = Math.min(rect.left, Math.max(8, window.innerWidth - width - 8));
+    // Keep the menu inside the viewport on narrow screens and flip it up near the bottom.
+    const width = Math.min(Math.max(rect.width, 256), window.innerWidth - 16);
+    const left = Math.max(8, Math.min(rect.left, window.innerWidth - width - 8));
+    const spaceBelow = window.innerHeight - rect.bottom - 8;
+    const spaceAbove = rect.top - 8;
+    const openUp = spaceBelow < 260 && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(160, Math.min(320, openUp ? spaceAbove : spaceBelow));
+    const top = openUp ? Math.max(8, rect.top - maxHeight - 6) : rect.bottom + 6;
 
-    setPosition({ top: rect.bottom + 6, left, width });
+    setPosition({ top, left, width, maxHeight });
   }, []);
 
   useEffect(() => {
@@ -98,6 +111,7 @@ export function CashierCombobox({
               top: position.top,
               left: position.left,
               width: position.width,
+              maxHeight: position.maxHeight,
               zIndex: 50,
             }}
             className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg"
@@ -111,13 +125,13 @@ export function CashierCombobox({
                 onChange={(event) => setTerm(event.target.value)}
                 placeholder="Search cashier"
                 aria-label="Search cashier"
-                className="h-10 w-full rounded-lg border border-[#0d253f]/15 bg-white pl-9 pr-3 text-sm font-medium text-[#0d253f] outline-none focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40"
+                className="h-11 w-full rounded-lg border border-[#0d253f]/15 bg-white pl-9 pr-3 text-sm font-medium text-[#0d253f] outline-none focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40"
               />
             </div>
             <ul
               role="listbox"
               aria-label="Cashiers"
-              className="max-h-60 overflow-y-auto p-1"
+              className="min-h-0 flex-1 overflow-y-auto p-1"
             >
               <li>
                 <button
@@ -126,7 +140,7 @@ export function CashierCombobox({
                   aria-selected={value === null}
                   onClick={() => pick(null)}
                   className={cn(
-                    "flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
+                    "flex min-h-11 w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
                     value === null
                       ? "bg-[#4cc9f0]/20 text-[#0d253f]"
                       : "text-[#0d253f] hover:bg-[#f4f7fa]",
@@ -147,7 +161,7 @@ export function CashierCombobox({
                       aria-selected={value === user.id}
                       onClick={() => pick(user.id)}
                       className={cn(
-                        "flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
+                        "flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm font-medium transition-colors",
                         value === user.id
                           ? "bg-[#4cc9f0]/20 text-[#0d253f]"
                           : "text-[#0d253f] hover:bg-[#f4f7fa]",
@@ -168,7 +182,7 @@ export function CashierCombobox({
       : null;
 
   return (
-    <div ref={rootRef} className="relative shrink-0">
+    <div ref={rootRef} className="relative w-full sm:w-52 sm:shrink-0">
       <button
         ref={buttonRef}
         type="button"
@@ -185,7 +199,7 @@ export function CashierCombobox({
           updatePosition();
           setOpen(true);
         }}
-        className={cn(BRAND_SELECT_CLASS, "w-52 truncate pr-9 text-left")}
+        className={cn(BRAND_SELECT_CLASS, "truncate pr-9 text-left")}
       >
         {selected ? selected.name : "All cashiers"}
       </button>

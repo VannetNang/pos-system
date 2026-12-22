@@ -25,7 +25,7 @@ const BRAND_SELECT_CLASS =
   "h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#0d253f]/15 bg-white pl-3 pr-9 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
 
 const BRAND_DATE_CLASS =
-  "h-11 w-[138px] shrink-0 cursor-pointer rounded-lg border border-[#0d253f]/15 bg-white px-3 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
+  "h-11 w-full min-w-0 cursor-pointer rounded-lg border border-[#0d253f]/15 bg-white px-3 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40 sm:w-[138px] sm:shrink-0";
 
 type PeriodPreset = "all" | "today" | "yesterday" | "last3" | "last7" | "lastMonth" | "lastYear" | "custom";
 
@@ -323,7 +323,7 @@ export function ShiftsManager() {
 
   return (
     <PageShell title="Shifts & Cash Drawer" description="Cash drawer counts, handover notes and shift sales by cashier.">
-      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
         <CashierCombobox
           cashiers={cashiers.data ?? []}
           value={filter.userId}
@@ -336,7 +336,7 @@ export function ShiftsManager() {
           onChange={(event) =>
             setFilter({ ...filter, status: event.target.value as ShiftStatus | "all", page: 1 })
           }
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="all">All statuses</option>
           <option value="open">Open</option>
@@ -350,7 +350,7 @@ export function ShiftsManager() {
             setPreset(event.target.value as PeriodPreset);
             setFilter({ ...filter, page: 1 });
           }}
-          className="w-40"
+          className="w-full sm:w-40"
         >
           {PERIOD_PRESETS.map((option) => (
             <option key={option.value} value={option.value}>
@@ -360,7 +360,7 @@ export function ShiftsManager() {
         </BrandSelect>
 
         {preset === "custom" ? (
-          <div className="flex shrink-0 flex-nowrap items-center gap-2">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:shrink-0 sm:flex-nowrap">
             <input
               type="date"
               aria-label="From date"
@@ -392,7 +392,7 @@ export function ShiftsManager() {
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard label="Active Shifts" loading={kpiLoading}>
           <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0d253f]">{summary?.active_shifts ?? 0}</p>
           <p className="mt-1 text-xs font-semibold text-slate-600">Currently open</p>
@@ -423,7 +423,7 @@ export function ShiftsManager() {
 
       {shifts.isError ? <ErrorBox error={shifts.error} onRetry={() => void shifts.refetch()} /> : null}
 
-      <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border-2 border-slate-200 bg-white">
         <table className="w-full min-w-[68rem] text-left text-sm" aria-busy={showSkeleton}>
           <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>
