@@ -50,9 +50,9 @@ export function DashboardNav() {
   return (
     <nav
       aria-label="Dashboard sections"
-      className="sticky top-0 z-20 -mx-4 border-b border-slate-200/60 bg-[#f4f7fa]/95 px-4 py-2 backdrop-blur md:-mx-6 md:px-6"
+      className="sticky top-14 z-20 -mx-4 border-b border-slate-200/60 bg-[#f4f7fa]/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6"
     >
-      <div className="flex items-center gap-1.5 overflow-x-auto">
+      <div className="flex items-center gap-1.5 overflow-x-auto overscroll-x-contain pb-0.5">
         {SECTIONS.map((section) => {
           const isActive = active === section.id;
           const isLowStock = section.id === "low-stock";
@@ -64,7 +64,7 @@ export function DashboardNav() {
               onClick={() => jump(section.id)}
               aria-current={isActive ? "true" : undefined}
               className={cn(
-                "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4cc9f0]",
+                "inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4cc9f0] lg:min-h-9 lg:px-3.5 lg:py-1.5",
                 isActive
                   ? "bg-[#0d253f] text-white"
                   : "text-[#0d253f] hover:bg-[#4cc9f0]/20",

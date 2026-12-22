@@ -40,13 +40,13 @@ export function PageShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-5 px-4 py-6 pr-6 md:px-6">
+    <div className="min-w-0 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-[#0d253f]">{title}</h1>
           {description ? <p className="text-sm text-slate-600">{description}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+        {actions ? <div className="flex max-w-full flex-wrap gap-2">{actions}</div> : null}
       </div>
       {children}
     </div>
@@ -86,18 +86,20 @@ export function Pager({
   return (
     <nav
       aria-label="Pagination"
-      className="flex items-center justify-between rounded-xl border-2 border-slate-200 bg-white p-2"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-slate-200 bg-white p-2"
     >
       <Button
         type="button"
         variant="outline"
+        aria-label="Previous page"
         disabled={pagination.current_page <= 1}
         onClick={() => onPage(pagination.current_page - 1)}
-        className="h-11 border-2 border-slate-300 font-semibold hover:border-[#0096c7] hover:bg-[#4cc9f0]/15 hover:text-[#0d253f]"
+        className="h-11 min-w-11 border-2 border-slate-300 px-3 font-semibold hover:border-[#0096c7] hover:bg-[#4cc9f0]/15 hover:text-[#0d253f] sm:px-4"
       >
-        <ChevronLeft className="size-4" aria-hidden /> Previous
+        <ChevronLeft className="size-4" aria-hidden />
+        <span className="hidden sm:inline">Previous</span>
       </Button>
-      <span className="flex items-center gap-2 text-sm font-semibold tabular-nums text-[#0d253f]">
+      <span className="order-last flex w-full items-center justify-center gap-2 text-center text-sm font-semibold tabular-nums text-[#0d253f] sm:order-none sm:w-auto">
         {fetching ? <Loader2 className="size-4 animate-spin text-[#0096c7]" aria-hidden /> : null}
         Page <span className="rounded-md bg-[#0d253f] px-2 py-0.5 text-white">{pagination.current_page}</span> of{" "}
         {pagination.last_page} ({pagination.total} {noun})
@@ -105,11 +107,13 @@ export function Pager({
       <Button
         type="button"
         variant="outline"
+        aria-label="Next page"
         disabled={pagination.current_page >= pagination.last_page}
         onClick={() => onPage(pagination.current_page + 1)}
-        className="h-11 border-2 border-slate-300 font-semibold hover:border-[#0096c7] hover:bg-[#4cc9f0]/15 hover:text-[#0d253f]"
+        className="h-11 min-w-11 border-2 border-slate-300 px-3 font-semibold hover:border-[#0096c7] hover:bg-[#4cc9f0]/15 hover:text-[#0d253f] sm:px-4"
       >
-        Next <ChevronRight className="size-4" aria-hidden />
+        <span className="hidden sm:inline">Next</span>
+        <ChevronRight className="size-4" aria-hidden />
       </Button>
     </nav>
   );
@@ -127,7 +131,7 @@ export function SegmentedTabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex rounded-lg border-2 border-slate-300 bg-white p-1">
+    <div role="tablist" aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-lg border-2 border-slate-300 bg-white p-1">
       {options.map((option) => (
         <button
           key={option.value}
@@ -136,7 +140,7 @@ export function SegmentedTabs<T extends string>({
           aria-selected={value === option.value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "h-9 rounded-md px-3 text-sm font-semibold transition-colors",
+            "h-11 min-w-11 shrink-0 whitespace-nowrap rounded-md px-3.5 text-sm font-semibold transition-colors sm:h-10 sm:px-3",
             value === option.value
               ? "bg-[#0d253f] text-white"
               : "text-[#0d253f]/80 hover:bg-[#4cc9f0]/15 hover:text-[#0d253f]",
@@ -165,10 +169,10 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-xl border-2 border-slate-200 bg-white", className)}>
+    <section className={cn("min-w-0 rounded-xl border-2 border-slate-200 bg-white", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-200 px-4 py-3">
         <h2 className="font-bold text-[#0d253f]">{title}</h2>
-        {action}
+        {action ? <div className="max-w-full">{action}</div> : null}
       </div>
       <div className="p-4">{children}</div>
     </section>

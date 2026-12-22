@@ -108,7 +108,7 @@ export function SalesTrendCard() {
     >
       {preset === "custom" ? (
         <div className="mb-4 flex flex-wrap items-end gap-3">
-          <label className="space-y-1 text-sm font-semibold text-slate-800">
+          <label className="min-w-0 flex-1 space-y-1 text-sm font-semibold text-slate-800 sm:flex-none">
             From
             <Input
               type="date"
@@ -118,7 +118,7 @@ export function SalesTrendCard() {
               className={inputClass}
             />
           </label>
-          <label className="space-y-1 text-sm font-semibold text-slate-800">
+          <label className="min-w-0 flex-1 space-y-1 text-sm font-semibold text-slate-800 sm:flex-none">
             To
             <Input
               type="date"
@@ -167,7 +167,7 @@ export function SalesTrendCard() {
           </div>
 
           <div
-            className="h-72 w-full"
+            className="h-64 w-full min-w-0 sm:h-72"
             role="img"
             aria-label={`Daily revenue and orders ${chartType} chart`}
           >

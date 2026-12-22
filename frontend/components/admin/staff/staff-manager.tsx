@@ -117,7 +117,7 @@ function SortHeader({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide transition-colors",
+        "-my-2 inline-flex items-center gap-1.5 py-2 text-xs font-semibold uppercase tracking-wide transition-colors",
         active ? "text-[#0d253f]" : "text-slate-600 hover:text-[#0096c7]",
       )}
     >
@@ -165,8 +165,8 @@ export function StaffManager({ currentUserId }: { currentUserId: number }) {
     >
       <StaffPerformance />
 
-      <div className="flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
-        <div className="relative min-w-64 flex-1">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+        <div className="relative w-full sm:col-span-2 lg:min-w-64 lg:flex-1">
           <Search
             className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#0096c7]"
             aria-hidden
@@ -191,7 +191,7 @@ export function StaffManager({ currentUserId }: { currentUserId: number }) {
             setRole(event.target.value as StaffFilter["role"]);
             setPage(1);
           }}
-          className="w-44"
+          className="w-full sm:w-44"
         >
           <option value="staff">Staff only</option>
           <option value="admin">Admins only</option>
@@ -205,7 +205,7 @@ export function StaffManager({ currentUserId }: { currentUserId: number }) {
             setActive(event.target.value as StaffFilter["active"]);
             setPage(1);
           }}
-          className="w-56"
+          className="w-full sm:w-56"
         >
           <option value="all">Active and deactivated</option>
           <option value="active">Active only</option>
@@ -215,7 +215,7 @@ export function StaffManager({ currentUserId }: { currentUserId: number }) {
 
       {users.isError ? <ErrorBox error={users.error} onRetry={() => void users.refetch()} /> : null}
 
-      <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border-2 border-slate-200 bg-white">
         <table className="w-full min-w-[70rem] text-left text-sm" aria-busy={showSkeleton}>
           <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>

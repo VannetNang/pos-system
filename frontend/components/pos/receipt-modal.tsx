@@ -204,7 +204,7 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
                 aria-checked={format === option.value}
                 onClick={() => setFormat(option.value)}
                 className={cn(
-                  "h-9 rounded-md px-3 text-xs font-semibold transition-colors",
+                  "h-11 min-w-11 rounded-md px-3.5 text-xs font-semibold transition-colors sm:h-10 sm:px-3",
                   format === option.value ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100",
                 )}
               >
@@ -219,7 +219,7 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
               variant="outline"
               disabled={!resolved}
               onClick={() => void copySummary()}
-              className="h-10 border-2 border-slate-300 font-semibold"
+              className="h-11 border-2 border-slate-300 font-semibold"
             >
               <ClipboardCopy className="size-4" aria-hidden /> {copied ? "Copied" : "Copy"}
             </Button>
@@ -228,7 +228,7 @@ export function ReceiptModal({ order, onClose }: ReceiptModalProps) {
               variant="outline"
               disabled={!resolved}
               onClick={downloadSummary}
-              className="h-10 border-2 border-slate-300 font-semibold"
+              className="h-11 border-2 border-slate-300 font-semibold"
             >
               <Download className="size-4" aria-hidden /> .txt
             </Button>

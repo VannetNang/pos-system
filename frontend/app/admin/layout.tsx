@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import AdminSidebar from "@/components/pos/admin/admin-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { requireAdmin } from "@/lib/dal";
@@ -25,9 +26,23 @@ export default async function AdminLayout({
       }
     >
       <AdminSidebar user={user} />
-      <SidebarTrigger className="mt-7 ml-2 text-[#0d253f] hover:bg-[#e2e8f0] hover:text-[#0d253f]" />
 
-      <main className="min-h-svh w-full bg-[#f4f7fa] text-[#0d253f]">{children}</main>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-1 border-b border-slate-200 bg-[#f4f7fa]/95 px-2 backdrop-blur sm:px-3">
+          <SidebarTrigger className="size-11 shrink-0 text-[#0d253f] hover:bg-[#e2e8f0] hover:text-[#0d253f]" />
+          <Link
+            href="/admin"
+            className="truncate text-sm font-bold tracking-tight text-[#0d253f] sm:text-base"
+          >
+            VoKi Mini Mart 24/7
+          </Link>
+          <span className="ml-auto pr-2 text-[11px] font-semibold uppercase tracking-widest text-slate-500 sm:text-xs">
+            Admin
+          </span>
+        </header>
+
+        <main className="min-w-0 flex-1 bg-[#f4f7fa] text-[#0d253f]">{children}</main>
+      </div>
     </SidebarProvider>
   );
 }

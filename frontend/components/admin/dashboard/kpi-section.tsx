@@ -183,12 +183,14 @@ export function KpiSection({
           <SegmentedTabs label="Sales period" value={period} onChange={onPeriodChange} options={PERIODS} />
         }
       >
-        <div className="grid gap-3 sm:grid-cols-3" aria-busy={loading}>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" aria-busy={loading}>
           {loading ? (
             <>
               <TileSkeleton delta />
               <TileSkeleton delta />
-              <TileSkeleton delta />
+              <div className="sm:col-span-2 lg:col-span-1">
+                <TileSkeleton delta />
+              </div>
             </>
           ) : (
             <>
@@ -210,16 +212,18 @@ export function KpiSection({
                   stats ? deltaFor(stats.orders, previous?.orders, comparisonLabel) : undefined
                 }
               />
-              <Tile
-                icon={Wallet}
-                label="Average order value"
-                value={stats ? formatUsd(stats.average) : "-"}
-                delta={
-                  stats
-                    ? deltaFor(stats.average, previous?.average_order_value, comparisonLabel)
-                    : undefined
-                }
-              />
+              <div className="sm:col-span-2 lg:col-span-1">
+                <Tile
+                  icon={Wallet}
+                  label="Average order value"
+                  value={stats ? formatUsd(stats.average) : "-"}
+                  delta={
+                    stats
+                      ? deltaFor(stats.average, previous?.average_order_value, comparisonLabel)
+                      : undefined
+                  }
+                />
+              </div>
             </>
           )}
         </div>
@@ -230,7 +234,7 @@ export function KpiSection({
         ) : null}
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-busy={loading}>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy={loading}>
         {loading ? (
           <>
             <TileSkeleton />

@@ -79,7 +79,7 @@ function GroupCard({
         <h2 className="font-bold text-[#0d253f]">{title}</h2>
         {description ? <p className="text-xs text-slate-600">{description}</p> : null}
       </div>
-      <div className="grid gap-4 p-4 sm:grid-cols-2">{children}</div>
+      <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">{children}</div>
     </section>
   );
 }
@@ -93,7 +93,7 @@ function ReceiptPreview({ draft }: { draft: Draft }) {
   const khr = Math.round(total * rate);
 
   return (
-    <div className="rounded-xl border-2 border-slate-200 bg-white xl:sticky xl:top-4">
+    <div className="min-w-0 rounded-xl border-2 border-slate-200 bg-white lg:sticky lg:top-20">
       <div className="flex items-center justify-between border-b-2 border-slate-200 px-4 py-3">
         <div>
           <h2 className="font-bold text-[#0d253f]">Receipt Preview</h2>
@@ -235,7 +235,7 @@ function SettingsForm({ initial }: { initial: StoreSettings }) {
         </Button>
       }
     >
-      <form id="settings-form" onSubmit={submit} className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <form id="settings-form" onSubmit={submit} className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-4">
           <GroupCard title="Store Info" description="Shown on receipts and across the POS.">
             <Field label="Store name">

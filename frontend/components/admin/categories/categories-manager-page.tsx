@@ -269,7 +269,7 @@ export function CategoriesManagerPage() {
         <ErrorBox error={categories.error} onRetry={() => void categories.refetch()} />
       ) : null}
 
-      <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border-2 border-slate-200 bg-white">
         <table className="w-full min-w-[52rem] text-left text-sm" aria-busy={showSkeleton}>
           <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>

@@ -32,7 +32,7 @@ const BRAND_SELECT_CLASS =
   "h-11 w-full cursor-pointer appearance-none rounded-lg border border-[#0d253f]/15 bg-white pl-3 pr-9 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
 
 const BRAND_DATE_CLASS =
-  "h-11 w-[138px] shrink-0 cursor-pointer rounded-lg border border-[#0d253f]/15 bg-white px-3 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40";
+  "h-11 w-full min-w-0 cursor-pointer rounded-lg border border-[#0d253f]/15 bg-white px-3 text-sm font-semibold text-[#0d253f] outline-none transition-colors hover:border-[#0096c7] focus:border-[#0096c7] focus:ring-2 focus:ring-[#4cc9f0]/40 sm:w-[138px] sm:shrink-0";
 
 /** KHR per USD, used for the KPI riel equivalent. */
 const KHR_RATE = 4100;
@@ -184,7 +184,7 @@ function KpiRow({ summary, loading }: { summary: OrdersPage["summary"]; loading:
   const revenue = summary?.revenue ?? 0;
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       <KpiCard label="Revenue" loading={loading}>
         <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0d253f]">{formatUsd(revenue)}</p>
         <p className="mt-1 text-xs font-semibold tabular-nums text-slate-600">
@@ -344,8 +344,8 @@ export function OrdersTable({
           </Button>
         }
       >
-        <div className="flex flex-nowrap items-center gap-3 overflow-x-auto pb-1">
-          <div className="relative w-56 shrink-0">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-center">
+          <div className="relative w-full sm:col-span-2 lg:w-56 lg:flex-none">
             <Search
               className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#0096c7]"
               aria-hidden
@@ -379,7 +379,7 @@ export function OrdersTable({
                 page: 1,
               })
             }
-            className="w-44"
+            className="w-full sm:w-44"
           >
             <option value="all">All methods</option>
             <option value="cash">Cash</option>
@@ -393,7 +393,7 @@ export function OrdersTable({
               setPreset(event.target.value as PeriodPreset);
               setFilter({ ...filter, page: 1 });
             }}
-            className="w-40"
+            className="w-full sm:w-40"
           >
             {PERIOD_PRESETS.map((option) => (
               <option key={option.value} value={option.value}>
@@ -403,7 +403,7 @@ export function OrdersTable({
           </BrandSelect>
 
           {preset === "custom" ? (
-            <div className="flex shrink-0 flex-nowrap items-center gap-2">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:shrink-0 sm:flex-nowrap">
               <input
                 type="date"
                 aria-label="From date"
@@ -439,7 +439,7 @@ export function OrdersTable({
 
         {orders.isError ? <ErrorBox error={orders.error} onRetry={() => void orders.refetch()} /> : null}
 
-        <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+        <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border-2 border-slate-200 bg-white">
           <table className="w-full min-w-[60rem] text-left text-sm" aria-busy={showSkeleton}>
             <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
               <tr>
@@ -559,7 +559,7 @@ export function OrdersTable({
 
       {orders.isError ? <ErrorBox error={orders.error} onRetry={() => void orders.refetch()} /> : null}
 
-      <div className="overflow-x-auto rounded-xl border-2 border-slate-200 bg-white">
+      <div className="max-w-full overflow-x-auto overscroll-x-contain rounded-xl border-2 border-slate-200 bg-white">
         <table className="w-full min-w-190 text-left text-sm" aria-busy={showSkeleton}>
           <thead className="border-b-2 border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-600">
             <tr>
