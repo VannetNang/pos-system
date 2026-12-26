@@ -82,9 +82,9 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
   ];
 
   return (
-    <Sidebar className="border-r border-[#1e4468] shadow-sm">
+    <Sidebar className="flex h-dvh min-h-dvh flex-col justify-between gap-0 border-r border-[#1e4468] bg-[#0d253f] shadow-sm lg:h-full lg:min-h-0">
       {/* Header with branding */}
-      <SidebarHeader className="py-4">
+      <SidebarHeader className="shrink-0 py-4">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild className="hover:bg-transparent">
@@ -142,7 +142,7 @@ const AdminSidebar = ({ user }: { user: SessionUser }) => {
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="border-t border-[#1e4468] p-4">
+      <SidebarFooter className="shrink-0 border-t border-[#1e4468] bg-[#0d253f] p-4">
         <UserFooter user={user} />
       </SidebarFooter>
     </Sidebar>
